@@ -1,0 +1,40 @@
+[meta]
+experiment_version = "0.1.0-preregistered"
+precision = "Float64"
+seed = 20261228
+blas_threads = 1
+julia_threads = 1
+
+[market_base]
+r = 0.05
+T = 1.0
+S0 = 100.0
+K = 100.0
+barrier_ratio = 0.85
+sigma_range = [0.15, 0.35]
+
+[grid]
+dimensions = [2, 4, 8, 16]
+payoffs = ["geometric_call", "arithmetic_call", "worst_of_barrier_call"]
+target_rel_errors = [1e-3, 1e-4]
+query_counts_amortization = [1, 10, 100, 1000, 10000]
+
+[correlations.equicorrelated]
+rhos = [0.0, 0.3, 0.6, 0.85]
+
+[correlations.hierarchical_factor]
+sectors = 4
+beta_market = 0.30
+beta_sector = 0.45
+scramble_indices = true
+
+[correlations.empirical]
+regimes = ["normal_low_vol", "crisis_high_corr"]
+
+[ground_truth]
+qmc_reference_samples = 16777216
+qmc_reference_shifts = 16
+
+[falsification_thresholds]
+min_bond_dim_reduction_pct = 20.0
+max_practical_breakeven_queries = 10000

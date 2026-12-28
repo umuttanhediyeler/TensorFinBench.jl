@@ -1,0 +1,17 @@
+# Telifli makale PDF'leri repoya alinmaz
+papers/
+
+# Yeniden uretilebilir buyuk deney ciktilari (klasor .gitkeep ile korunur)
+results/*.csv
+results/*.jld2
+results/*.pdf
+results/*.png
+
+# Isletim sistemi ve editor artiklari
+.DS_Store
+*.swp
+.vscode/
+.idea/
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
