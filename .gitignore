@@ -1,13 +1,13 @@
-# Telifli makale PDF'leri repoya alinmaz
+# Copyrighted paper PDFs are excluded from version control
 papers/
 
-# Yeniden uretilebilir buyuk deney ciktilari (klasor .gitkeep ile korunur)
+# Reproducible large benchmark artifacts (directory preserved via .gitkeep)
 results/*.csv
 results/*.jld2
 results/*.pdf
 results/*.png
 
-# Isletim sistemi ve editor artiklari
+# OS, editor, and Julia coverage artifacts
 .DS_Store
 *.swp
 .vscode/
