@@ -1,0 +1,63 @@
+[crisis_high_corr_16]
+annualized_vols = [0.467253, 0.440459, 0.582101, 0.399895, 0.543087, 0.585429, 0.522742, 0.615322, 0.529124, 0.619058, 0.732266, 0.790721, 0.302474, 0.358024, 0.484175, 0.318928]
+cond_number = 280.46
+matrix_csv = "data/corr_crisis_high_corr_16.csv"
+max_eigval = 10.358399
+max_off_diag_corr = 0.9524
+mean_annualized_vol = 0.5182
+mean_inter_sector_corr = 0.5751
+mean_intra_sector_corr = 0.7996
+mean_off_diag_corr = 0.62
+min_eigval = 0.036934
+min_off_diag_corr = 0.3666
+n_obs_returns = 252
+source_csv = "data/raw_prices_2020.csv"
+tickers = ["AAPL", "MSFT", "NVDA", "ORCL", "JPM", "BAC", "GS", "WFC", "XOM", "CVX", "COP", "SLB", "JNJ", "PFE", "UNH", "MRK"]
+
+[crisis_high_corr_8]
+annualized_vols = [0.467253, 0.440459, 0.543087, 0.585429, 0.529124, 0.619058, 0.302474, 0.358024]
+cond_number = 134.503
+matrix_csv = "data/corr_crisis_high_corr_8.csv"
+max_eigval = 5.359975
+max_off_diag_corr = 0.9524
+mean_annualized_vol = 0.4806
+mean_inter_sector_corr = 0.5813
+mean_intra_sector_corr = 0.847
+mean_off_diag_corr = 0.6193
+min_eigval = 0.03985
+min_off_diag_corr = 0.45
+n_obs_returns = 252
+source_csv = "data/raw_prices_2020.csv"
+tickers = ["AAPL", "MSFT", "JPM", "BAC", "XOM", "CVX", "JNJ", "PFE"]
+
+[normal_low_vol_16]
+annualized_vols = [0.175629, 0.147476, 0.397148, 0.177157, 0.162206, 0.214817, 0.19767, 0.177063, 0.111831, 0.141246, 0.232785, 0.181362, 0.114354, 0.111057, 0.142242, 0.157128]
+cond_number = 53.451
+matrix_csv = "data/corr_normal_low_vol_16.csv"
+max_eigval = 4.499015
+max_off_diag_corr = 0.9043
+mean_annualized_vol = 0.1776
+mean_inter_sector_corr = 0.1284
+mean_intra_sector_corr = 0.4609
+mean_off_diag_corr = 0.1949
+min_eigval = 0.084172
+min_off_diag_corr = -0.1298
+n_obs_returns = 250
+source_csv = "data/raw_prices_2017.csv"
+tickers = ["AAPL", "MSFT", "NVDA", "ORCL", "JPM", "BAC", "GS", "WFC", "XOM", "CVX", "COP", "SLB", "JNJ", "PFE", "UNH", "MRK"]
+
+[normal_low_vol_8]
+annualized_vols = [0.175629, 0.147476, 0.162206, 0.214817, 0.111831, 0.141246, 0.114354, 0.111057]
+cond_number = 28.781
+matrix_csv = "data/corr_normal_low_vol_8.csv"
+max_eigval = 2.580544
+max_off_diag_corr = 0.9043
+mean_annualized_vol = 0.1473
+mean_inter_sector_corr = 0.1339
+mean_intra_sector_corr = 0.5879
+mean_off_diag_corr = 0.1987
+min_eigval = 0.089661
+min_off_diag_corr = -0.1298
+n_obs_returns = 250
+source_csv = "data/raw_prices_2017.csv"
+tickers = ["AAPL", "MSFT", "JPM", "BAC", "XOM", "CVX", "JNJ", "PFE"]

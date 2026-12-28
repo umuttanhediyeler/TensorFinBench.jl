@@ -1,0 +1,5 @@
+fetched_utc = "2026-12-28T20:29:09Z"
+source_2017 = "yahoo_finance_yfinance_auto_adjust"
+trading_days_2017 = 251
+source_2020 = "yahoo_finance_yfinance_auto_adjust"
+trading_days_2020 = 253
