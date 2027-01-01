@@ -1,0 +1,14 @@
+\begin{tabular}{llcccccc}
+\toprule
+Solver & Coordinate / Ordering & Rel.\ Error & Max Rank & Params & Function Evals & Build Time & $I_{\mathrm{dist}}$ \\
+\midrule
+TT & \texttt{cholesky\_natural} & $7.91 \times 10^{-5}$ & 20 & 30{,}144 & 3{,}852{,}288 & 919.6\,ms & 43.67 \\
+TT & \texttt{cholesky\_fiedler} & $3.95 \times 10^{-4}$ & 20 & 29{,}664 & 3{,}779{,}072 & 885.9\,ms & 17.31 \\
+TT & \texttt{sym\_sqrt\_natural} & $1.50 \times 10^{-4}$ & 20 & 32{,}320 & 3{,}912{,}704 & 918.2\,ms & 43.67 \\
+TT & \texttt{sym\_sqrt\_fiedler} & $4.01 \times 10^{-4}$ & 20 & 31{,}200 & 3{,}018{,}752 & 786.4\,ms & 17.31 \\
+TT & \texttt{pca} & $2.31 \times 10^{-3}$ & 4 & 1{,}424 & 126{,}976 & 18.1\,ms & --- \\
+TTN & \texttt{sym\_sqrt\_natural} & $1.21 \times 10^{-3}$ & 20 & 25{,}896 & 177{,}212 & 38.8\,ms & --- \\
+TTN & \texttt{sym\_sqrt\_spectral} & $1.19 \times 10^{-3}$ & 20 & 26{,}328 & 168{,}005 & 36.0\,ms & --- \\
+TTN & \texttt{pca\_natural} & $2.66 \times 10^{-3}$ & 5 & 730 & 6{,}649 & 1.4\,ms & --- \\
+\bottomrule
+\end{tabular}

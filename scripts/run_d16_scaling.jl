@@ -17,8 +17,25 @@ mkpath("results")
 
 const SEED = 20261228
 
+
+function warmup_jit()
+    C4 = equicorrelated_matrix(4, 0.3)
+    m4 = MarketModel(S0 = fill(100.0, 4), sigma = fill(0.25, 4), r = 0.05, T = 1.0, corr = C4)
+    p0 = GeometricBasketCall(100.0, 4)
+    p1 = ArithmeticBasketCall(100.0, 4)
+    p2 = WorstOfBarrierCall(100.0, 85.0, 4)
+    price_qmc(m4, p1; n_samples = 256, n_shifts = 4, use_cv = true)
+    price_qmc_adaptive(m4, p1; target_rel_error = 5e-3, n_shifts = 4, init_pow2 = 5, max_pow2 = 8, use_cv = true)
+    qmc_delta(m4, p0; n_samples = 256, n_shifts = 4)
+    qmc_vega(m4, p0; n_samples = 256, n_shifts = 4)
+    price_tt_quadrature(m4, p2; n_quad = 8, ordering = :pca, tol = 5e-3, max_rank = 6, max_sweeps = 2)
+    price_ttn_quadrature(m4, p2; n_quad = 8, coord_mode = :pca, tol = 5e-3, max_rank = 6, max_sweeps = 2)
+    return nothing
+end
+
 function run_e5_d16_scaling()
     println("\n=== RUNNING E5: EMPIRICAL d=16 SCALING (2017 NORMAL vs 2020 CRISIS) ===")
+    warmup_jit()
     t_all = time_ns()
     rows = NamedTuple[]
 
