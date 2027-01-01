@@ -542,3 +542,154 @@ function reference_price_qmc(m::MarketModel, p::AbstractPayoff; cfg = load_confi
         use_cv = use_cv,
     )
 end
+
+"""
+    ParallelGreeksResult
+
+Immutable result container for scalar portfolio-level (parallel shift)
+sensitivities `(dV/dtheta_S, dV/dtheta_sigma, dV/dr)` estimated in a single
+Common Random Numbers (CRN) pass.
+"""
+struct ParallelGreeksResult
+    dspot::Float64
+    dvol::Float64
+    drate::Float64
+    se_dspot::Float64
+    se_dvol::Float64
+    se_drate::Float64
+    n_samples::Int
+    n_shifts::Int
+    wall_time_sec::Float64
+    method::Symbol
+end
+
+"""
+    qmc_parallel_greeks(m::MarketModel, p::AbstractPayoff; base_S0=m.S0, base_sigma=m.sigma, ...) -> ParallelGreeksResult
+
+Estimate scalar parallel-shift sensitivities `(dV/dtheta_S, dV/dtheta_sigma, dV/dr)`
+with respect to `(S0 = theta_S * base_S0, sigma = theta_sigma * base_sigma, r)` using
+a single-pass 52-bit XOR digitally-shifted PCA-Sobol CRN central-difference estimator.
+Provides an apples-to-apples classical baseline for 4D parametric surrogates.
+"""
+function qmc_parallel_greeks(
+    m::MarketModel,
+    p::AbstractPayoff;
+    base_S0::AbstractVector{<:Real} = m.S0,
+    base_sigma::AbstractVector{<:Real} = m.sigma,
+    n_samples::Int = 65_536,
+    n_shifts::Int = 16,
+    seed::Int = 20261228,
+    h_spot::Float64 = 1e-4,
+    h_vol::Float64 = 1e-4,
+    h_rate::Float64 = 1e-4,
+    factor::Symbol = :pca,
+)::ParallelGreeksResult
+    @assert n_shifts >= 2 "n_shifts must be >= 2."
+    t0 = time_ns()
+    d = ndims(m)
+    A = _select_factor(m, factor)
+    T = m.T
+    sqrtT = sqrt(T)
+    disc = exp(-m.r * T)
+    disc_rp = exp(-(m.r + h_rate) * T)
+    disc_rm = exp(-(m.r - h_rate) * T)
+    n_per_shift = cld(n_samples, n_shifts)
+
+    bS0 = Float64.(base_S0)
+    bsig = Float64.(base_sigma)
+    # Ratios S0_i / base_S0_i and sigma_i / base_sigma_i scale parallel shocks
+    S_sp = m.S0 .+ h_spot .* bS0
+    S_sm = m.S0 .- h_spot .* bS0
+    sig_vp = m.sigma .+ h_vol .* bsig
+    sig_vm = max.(m.sigma .- h_vol .* bsig, 1e-8)
+
+    drift_0 = (m.r .- 0.5 .* m.sigma .^ 2) .* T
+    drift_vp = (m.r .- 0.5 .* sig_vp .^ 2) .* T
+    drift_vm = (m.r .- 0.5 .* sig_vm .^ 2) .* T
+    drift_rp = ((m.r + h_rate) .- 0.5 .* m.sigma .^ 2) .* T
+    drift_rm = ((m.r - h_rate) .- 0.5 .* m.sigma .^ 2) .* T
+
+    volT_0 = m.sigma .* sqrtT
+    volT_vp = sig_vp .* sqrtT
+    volT_vm = sig_vm .* sqrtT
+
+    inv_2hs = disc / (2.0 * h_spot)
+    inv_2hv = disc / (2.0 * h_vol)
+    inv_2hr = 1.0 / (2.0 * h_rate)
+
+    rng = MersenneTwister(seed)
+    shifts = _digital_shifts(rng, d, n_shifts)
+
+    x_buf = Vector{Float64}(undef, d)
+    z_buf = Vector{Float64}(undef, d)
+    y_buf = Vector{Float64}(undef, d)
+    S_buf = Vector{Float64}(undef, d)
+
+    ds_shifts = zeros(Float64, n_shifts)
+    dv_shifts = zeros(Float64, n_shifts)
+    dr_shifts = zeros(Float64, n_shifts)
+
+    for r in 1:n_shifts
+        seq = SobolSeq(d)
+        shift = shifts[r]
+        acc_s = 0.0
+        acc_v = 0.0
+        acc_r = 0.0
+        @inbounds for k in 1:n_per_shift
+            if k == 1
+                fill!(x_buf, 0.0)
+            else
+                next!(seq, x_buf)
+            end
+            _apply_digital_shift_normal!(z_buf, x_buf, shift)
+            mul!(y_buf, A, z_buf)
+
+            # Spot parallel bump
+            for i in 1:d
+                g = exp(drift_0[i] + volT_0[i] * y_buf[i])
+                S_buf[i] = S_sp[i] * g
+            end
+            v_sp = payoff(p, S_buf)
+            for i in 1:d
+                g = exp(drift_0[i] + volT_0[i] * y_buf[i])
+                S_buf[i] = S_sm[i] * g
+            end
+            v_sm = payoff(p, S_buf)
+            acc_s += (v_sp - v_sm) * inv_2hs
+
+            # Volatility parallel bump
+            for i in 1:d
+                S_buf[i] = m.S0[i] * exp(drift_vp[i] + volT_vp[i] * y_buf[i])
+            end
+            v_vp = payoff(p, S_buf)
+            for i in 1:d
+                S_buf[i] = m.S0[i] * exp(drift_vm[i] + volT_vm[i] * y_buf[i])
+            end
+            v_vm = payoff(p, S_buf)
+            acc_v += (v_vp - v_vm) * inv_2hv
+
+            # Rate bump (both discounting and drift)
+            for i in 1:d
+                S_buf[i] = m.S0[i] * exp(drift_rp[i] + volT_0[i] * y_buf[i])
+            end
+            v_rp = disc_rp * payoff(p, S_buf)
+            for i in 1:d
+                S_buf[i] = m.S0[i] * exp(drift_rm[i] + volT_0[i] * y_buf[i])
+            end
+            v_rm = disc_rm * payoff(p, S_buf)
+            acc_r += (v_rp - v_rm) * inv_2hr
+        end
+        ds_shifts[r] = acc_s / n_per_shift
+        dv_shifts[r] = acc_v / n_per_shift
+        dr_shifts[r] = acc_r / n_per_shift
+    end
+
+    elapsed = (time_ns() - t0) * 1e-9
+    return ParallelGreeksResult(
+        mean(ds_shifts), mean(dv_shifts), mean(dr_shifts),
+        std(ds_shifts; corrected = true) / sqrt(n_shifts),
+        std(dv_shifts; corrected = true) / sqrt(n_shifts),
+        std(dr_shifts; corrected = true) / sqrt(n_shifts),
+        n_per_shift * n_shifts, n_shifts, elapsed, :qmc_crn_parallel_greeks,
+    )
+end

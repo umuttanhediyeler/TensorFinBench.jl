@@ -24,12 +24,14 @@ All tensor algebra (`maxvol`, TT-SVD, TT-rounding, 2-site DMRG TT-Cross, Hierarc
 
 ### 3. Honest Offline + Online Amortization (E4 — Memoized Parametric Chebyshev-TT, $d=8$)
 
-| Regime | Payoff | QMC-SOTA Query | Cheb-TT Offline (Unique Evals) | Cheb-TT Online | Online Speedup | Break-Even ($N_{\text{be}}$) | Test Rel. Error |
+| Regime | Payoff | Target | QMC-SOTA Query | Cheb-TT Offline (Evals) | Online | Break-Even ($N_{\text{be}}$) | $M_{\text{test}}=200$ Rel. $L^2$ |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| 2017 Normal | `P1_arith` | 7.9 ms | 9.61 s (2,403) | 0.51 µs | 15,683× | **1,210** | `3.89e-5` |
-| 2017 Normal | `P2_barrier` | 25.4 ms | 17.08 s (2,664) | 0.46 µs | 55,877× | **672** | `1.71e-4` |
-| 2020 Crisis | `P1_arith` | 15.8 ms | 6.48 s (1,620) | 0.33 µs | 48,562× | **411** | `4.30e-4` |
-| 2020 Crisis | `P2_barrier` | 51.4 ms | 18.32 s (2,835) | 0.49 µs | 105,535× | **357** | `3.55e-3` |
+| 2017 Normal | `P1_arith` | `1e-3` | 0.6 ms | 1.13 s (1,106) | 0.32 µs | **1,988** | `9.27e-4` |
+| 2017 Normal | `P1_arith` | `1e-4` | 6.0 ms | 9.59 s (2,403) | 0.51 µs | **1,597** | `9.45e-5` |
+| 2017 Normal | `P2_barrier` | `1e-3` | 12.8 ms | 17.05 s (2,664) | 0.45 µs | **1,328** | `1.29e-3` |
+| 2020 Crisis | `P1_arith` | `1e-3` | 1.0 ms | 0.76 s (749) | 0.26 µs | **726** | `4.08e-4` |
+| 2020 Crisis | `P1_arith` | `1e-4` | 15.9 ms | 6.45 s (1,620) | 0.32 µs | **406** | `3.48e-4` |
+| 2020 Crisis | `P2_barrier` | `1e-3` | 25.8 ms | 18.37 s (2,835) | 0.49 µs | **711** | `2.20e-3` |
 
 ![E4 Amortization Curves](docs/figures/fig3_amortization_e4.png)
 
@@ -80,7 +82,7 @@ TensorFinBench/
 │   ├── ttn_cross.jl              # Hierarchical Binary Tree Tensor Network Cross
 │   ├── parametric_tt.jl          # Memoized Parametric Chebyshev-TT + exact spectral Greeks
 │   └── display.jl                # Base.show methods decoupled from computation
-├── test/runtests.jl              # 247 unit & integration tests
+├── test/runtests.jl              # 252 unit & integration tests
 ├── examples/quickstart.jl        # End-to-end package usage example
 ├── data/                         # Frozen 2017 normal & 2020 crisis S&P 500 correlation matrices
 ├── scripts/                      # Empirical data builders, E1-E5 runners, plotting

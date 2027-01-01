@@ -66,3 +66,11 @@ function Base.show(io::IO, p::ParametricChebyshevTT)
           ", unique_evals=", p.n_oracle_evals,
           ", offline=", round(p.offline_time_sec; digits = 3), "s)")
 end
+
+function Base.show(io::IO, g::ParallelGreeksResult)
+    print(io, "ParallelGreeksResult(dS=", round(g.dspot; digits = 4),
+          ", dVol=", round(g.dvol; digits = 4),
+          ", dR=", round(g.drate; digits = 4),
+          ", N=", g.n_samples,
+          ", time=", round(g.wall_time_sec; digits = 4), "s)")
+end

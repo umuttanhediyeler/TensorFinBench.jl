@@ -1,7 +1,8 @@
 """
 Automatically generate all booktabs-compliant LaTeX tables (`paper/tables/*.tex`),
 environment macros (`paper/tables/env_macros.tex`), and journal-styled figures
-(`fig4`, `fig5`) directly from `results/*.csv` and `*.toml`.
+(`fig4`, `fig5`) directly from `results/*.csv` and `*.toml` with uniform
+scientific notation across all error columns.
 """
 
 import csv
@@ -48,12 +49,15 @@ def tex_sci(val, sig=2):
     if math.isnan(v):
         return "---"
     if v == 0.0:
-        return r"$0$"
+        return r"$0.00\times 10^{0}$"
     exp = int(math.floor(math.log10(abs(v))))
     mant = v / (10.0 ** exp)
-    if -1 <= exp <= 2:
-        return f"${v:.{sig}f}$"
     return f"${mant:.{sig}f}\\times 10^{{{exp}}}$"
+
+
+def tex_pow10(val):
+    exp = int(round(math.log10(float(val))))
+    return f"$10^{{{exp}}}$"
 
 
 def tex_time(sec):
@@ -178,20 +182,22 @@ def gen_tab_e3_e5():
 def gen_tab_e4():
     rows = read_csv("results/exp4_amortization.csv")
     lines = [
-        r"\begin{tabular}{@{}llrrrrrr@{}}",
+        r"\begin{tabular}{@{}llcrrrrrrr@{}}",
         r"\toprule",
-        r"Regime & Payoff & QMC-SOTA & Offline (Evals) & Online & Speedup & $N_{\mathrm{be}}$ & Test Rel.\ Err. \\",
+        r"Regime & Payoff & Target & QMC-SOTA & Offline (Evals) & Online & Speedup & $N_{\mathrm{be}}$ & Rel.\ $L^2$ & Rel.\ $L^\infty$ \\",
         r"\midrule",
     ]
     for idx, r in enumerate(rows):
-        if idx == 2:
+        if idx == 3:
             lines.append(r"\addlinespace[4pt]")
         reg = "2017 Normal" if r["regime"] == "normal_low_vol" else "2020 Crisis"
         lines.append(
-            f"{reg} & {clean_mode(r['payoff'])} & {tex_time(r['qmc_query_sec'])} & "
+            f"{reg} & {clean_mode(r['payoff'])} & {tex_pow10(r['target_err'])} & "
+            f"{tex_time(r['qmc_query_sec'])} & "
             f"{float(r['offline_sec']):.2f}\\,s ({tex_int(r['unique_oracle_evals'])}) & "
             f"{float(r['online_us']):.2f}\\,$\\mu$s & {tex_int(r['online_speedup'])}$\\times$ & "
-            f"\\textbf{{{tex_int(r['breakeven_queries'])}}} & {tex_sci(r['test_rel_err'])} \\\\"
+            f"\\textbf{{{tex_int(r['breakeven_queries'])}}} & "
+            f"{tex_sci(r['test_rel_l2'])} & {tex_sci(r['test_rel_linf'])} \\\\"
         )
     lines += [r"\bottomrule", r"\end{tabular}"]
     write_file("paper/tables/tab_e4_amortization.tex", "\n".join(lines) + "\n")
@@ -204,7 +210,7 @@ def gen_tab_e6():
         r"\toprule",
         r" & & & \multicolumn{3}{c}{TT-Cross (PCA)} & \multicolumn{3}{c}{TTN-Cross (PCA)} \\",
         r"\cmidrule(lr){4-6} \cmidrule(lr){7-9}",
-        r"$\rho$ & $n_q$ & $r_{\mathrm{cap}}$ & Rel.\ Err. & $r_{\max}$ & Time & Rel.\ Err. & $r_{\max}$ & Time \\",
+        r"$\rho$ & $n_q$ & $r_{\mathrm{cap}}$ & Rel.\ Err. & $r_{\max}$ & Med.\ Time & Rel.\ Err. & $r_{\max}$ & Med.\ Time \\",
         r"\midrule",
     ]
     for idx, r in enumerate(rows):
@@ -219,14 +225,33 @@ def gen_tab_e6():
     write_file("paper/tables/tab_e6_ablation.tex", "\n".join(lines) + "\n")
 
 
+def gen_tab_e6b():
+    rows = read_csv("results/exp6b_quad_floor.csv")
+    lines = [
+        r"\begin{tabular}{@{}rrrrrrr@{}}",
+        r"\toprule",
+        r" & \multicolumn{3}{c}{TT-Cross (PCA)} & \multicolumn{3}{c}{TTN-Cross (PCA)} \\",
+        r"\cmidrule(lr){2-4} \cmidrule(lr){5-7}",
+        r"$n_q$ & Rel.\ Err. & $r_{\max}$ & Time & Rel.\ Err. & $r_{\max}$ & Time \\",
+        r"\midrule",
+    ]
+    for r in rows:
+        lines.append(
+            f"{r['n_quad']} & {tex_sci(r['tt_rel_err'])} & {r['tt_rank']} & {tex_time(r['tt_sec'])} & "
+            f"{tex_sci(r['ttn_rel_err'])} & {r['ttn_rank']} & {tex_time(r['ttn_sec'])} \\\\"
+        )
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write_file("paper/tables/tab_e6b_quad_floor.tex", "\n".join(lines) + "\n")
+
+
 def gen_tab_e7():
     rows = read_csv("results/exp7_greeks_benchmark.csv")
     lines = [
-        r"\begin{tabular}{@{}llrrrrrrr@{}}",
+        r"\begin{tabular}{@{}llrrrrrrrrr@{}}",
         r"\toprule",
-        r" & & \multicolumn{3}{c}{CRN-QMC (65{,}536)} & \multicolumn{4}{c}{Cheb-TT Spectral Greeks} \\",
-        r"\cmidrule(lr){3-5} \cmidrule(lr){6-9}",
-        r"Regime & Payoff & $\Delta$-Err & $\mathcal{V}$-Err & Time & $\Delta$-Err & $\mathcal{V}$-Err & Time & Speedup \\",
+        r" & & \multicolumn{3}{c}{Parallel CRN-QMC (32k)} & \multicolumn{6}{c}{Cheb-TT Spectral Greeks ($M_{\mathrm{test}}=50$)} \\",
+        r"\cmidrule(lr){3-5} \cmidrule(lr){6-11}",
+        r"Regime & Payoff & $\Delta$-$L^2$ & $\mathcal{V}$-$L^2$ & Time & Offline & $\Delta$-$L^2$ & $\mathcal{V}$-$L^2$ & Online & Speedup & $N_{\mathrm{be}}^{\mathrm{G}}$ \\",
         r"\midrule",
     ]
     for idx, r in enumerate(rows):
@@ -235,9 +260,11 @@ def gen_tab_e7():
         reg = "2017 Normal" if r["regime"] == "normal_low_vol" else "2020 Crisis"
         lines.append(
             f"{reg} & {clean_mode(r['payoff'])} & "
-            f"{tex_sci(r['qmc_dspot_rel_err'])} & {tex_sci(r['qmc_dvol_rel_err'])} & {tex_time(r['qmc_greeks_sec'])} & "
-            f"{tex_sci(r['spec_dspot_rel_err'])} & {tex_sci(r['spec_dvol_rel_err'])} & "
-            f"{float(r['spec_greeks_us']):.2f}\\,$\\mu$s & {tex_int(r['online_greeks_speedup'])}$\\times$ \\\\"
+            f"{tex_sci(r['qmc_dspot_l2'])} & {tex_sci(r['qmc_dvol_l2'])} & {tex_time(r['qmc_greeks_sec'])} & "
+            f"{tex_time(r['offline_sec'])} & "
+            f"{tex_sci(r['spec_dspot_l2'])} & {tex_sci(r['spec_dvol_l2'])} & "
+            f"{float(r['spec_greeks_us']):.2f}\\,$\\mu$s & {tex_int(r['online_greeks_speedup'])}$\\times$ & "
+            f"\\textbf{{{tex_int(r['breakeven_greeks'])}}} \\\\"
         )
     lines += [r"\bottomrule", r"\end{tabular}"]
     write_file("paper/tables/tab_e7_greeks.tex", "\n".join(lines) + "\n")
@@ -339,6 +366,7 @@ if __name__ == "__main__":
     gen_tab_e3_e5()
     gen_tab_e4()
     gen_tab_e6()
+    gen_tab_e6b()
     gen_tab_e7()
     gen_tab_e8()
     gen_fig4_d16()

@@ -370,3 +370,22 @@ end
     @test occursin("TTPricingResult", repr(r_tt))
     @test occursin("TTNPricingResult", repr(r_ttn))
 end
+
+@testset "Parallel CRN-QMC Greeks Verification" begin
+    emp = load_empirical_regime("normal_low_vol", 8)
+    m_base = MarketModel(S0 = fill(100.0, 8), sigma = emp.vols, r = 0.05, T = 1.0, corr = emp.corr)
+    theta = [1.03, 0.97, 1.08, 0.045]
+    m_q = MarketModel(S0 = m_base.S0 .* theta[1], sigma = m_base.sigma .* theta[3], r = theta[4], T = 1.0, corr = m_base.corr)
+    p0 = GeometricBasketCall(100.0 * theta[2], 8)
+    exact_ds = dot(m_base.S0, analytical_delta(m_q, p0))
+    exact_dv = dot(m_base.sigma, analytical_vega(m_q, p0))
+    pg = qmc_parallel_greeks(m_q, p0; base_S0 = m_base.S0, base_sigma = m_base.sigma, n_samples = 65_536, n_shifts = 16, seed = 20261228)
+    @test pg isa ParallelGreeksResult
+    @test abs(pg.dspot - exact_ds) / abs(exact_ds) < 5e-3
+    @test abs(pg.dvol - exact_dv) < 3.5 * pg.se_dvol
+    p0_atm = GeometricBasketCall(100.0, 8)
+    pg_atm = qmc_parallel_greeks(m_base, p0_atm; base_S0 = m_base.S0, base_sigma = m_base.sigma, n_samples = 65_536, n_shifts = 16, seed = 20261228)
+    exact_dv_atm = dot(m_base.sigma, analytical_vega(m_base, p0_atm))
+    @test abs(pg_atm.dvol - exact_dv_atm) / abs(exact_dv_atm) < 5e-3
+    @test occursin("ParallelGreeksResult", repr(pg))
+end
