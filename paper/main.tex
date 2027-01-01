@@ -119,7 +119,7 @@ We test three correlation families:
   \item \textbf{Frozen Empirical S\&P~500 Regimes (E3, E4, E5, E7, E8):} Constructed from daily log-returns of 16 liquid S\&P~500 constituents spanning four GICS sectors (Technology: \texttt{AAPL, MSFT, NVDA, ORCL}; Financials: \texttt{JPM, BAC, GS, WFC}; Energy: \texttt{XOM, CVX, COP, SLB}; Healthcare: \texttt{JNJ, PFE, UNH, MRK}) across calendar year 2017 (250 return observations, low-volatility sector-clustered regime) and calendar year 2020 (252 return observations, pandemic high-volatility/high-correlation crisis regime). Table~\ref{tab:empirical} reports exact spectral properties loaded from \texttt{data/empirical\_meta.toml}.
 \end{enumerate}
 
-\begin{table}[tbp]
+\begin{table}[htbp]
   \centering
   \caption{Frozen empirical S\&P~500 market regimes (\texttt{data/empirical\_meta.toml}). The 2020 crisis exhibits 3.3$\times$ higher mean volatility, 3.1$\times$ higher off-diagonal correlation, and 67.0\% variance concentrated in the leading principal component ($\lambda_1 / d$) at $d=8$.}
   \label{tab:empirical}
@@ -214,7 +214,7 @@ All benchmarks were executed on a single-threaded BLAS environment to ensure str
 \subsection{E1: Topology and Coordinate Hierarchy ($d=8$)}
 Table~\ref{tab:e1} and Figure~\ref{fig:e1} dissect the distinct roles of 1D variable ordering, tree topology, and coordinate rotation on the scrambled 4-sector hierarchical 8D arithmetic basket (\texttt{P1\_arith}).
 
-\begin{table}[tbp]
+\begin{table}[htbp]
   \centering
   \caption{E1 ($d=8$): Scrambled 4-sector hierarchical correlation ($\beta_{\mathrm{mkt}}=0.30$, $\beta_{\mathrm{sec}}=0.45$, \texttt{P1\_arith}). All entries are auto-generated from \texttt{results/exp1\_topology.csv}.}
   \label{tab:e1}
@@ -225,7 +225,7 @@ Table~\ref{tab:e1} and Figure~\ref{fig:e1} dissect the distinct roles of 1D vari
   \end{adjustbox}
 \end{table}
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig1_topology_e1.pdf}
   \caption{E1 ($d=8$): Function evaluations and single-threaded build time comparing 1D TT and Hierarchical TTN across coordinate maps and orderings.}
@@ -238,12 +238,11 @@ Three hierarchical levers emerge clearly:
   \item \textbf{Hierarchical TTN breaks the 1D chain bottleneck:} On the identical symmetric $C^{1/2}$ coordinates, binary TTN slashes function evaluations by \textbf{18--23$\times$} ($168\text{k--}177\text{k}$) and build time by \textbf{22--24$\times$} ($36\text{--}39$\,ms).
   \item \textbf{PCA rotation is the dominant compression lever:} Rotating into orthogonal principal components collapses bond rank from $20$ to $4\text{--}5$, cutting TT build time to $18$\,ms and TTN build time to \textbf{1\,ms} ($6{,}649$ evaluations).
 \end{itemize}
-\FloatBarrier
 
 \subsection{E2 and E6: The $(\rho, d)$ Discontinuity Phase Transition and Structural Breakdown}
 Figure~\ref{fig:e2} maps TT-Cross (PCA) relative error across equicorrelation $\rho \in \{0.00, 0.30, 0.60, 0.85\}$, dimension $d \in \{2,4,8\}$, and payoff regularity (\texttt{P0}, \texttt{P1}, \texttt{P2}).
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig2_phase_transition_e2.pdf}
   \caption{E2: TT-Cross (PCA) relative error phase transition across equicorrelation $\rho$, basket dimension $d$, and payoff regularity.}
@@ -254,7 +253,7 @@ Contrary to naive intuition that stronger correlation increases entanglement, in
 
 To test whether this breakdown is merely an artifact of insufficient quadrature resolution or rank truncation, Experiment~E6 sweeps $n_q \in \{16, 24\}$ and $r_{\mathrm{cap}} \in \{16, 24, 32\}$ at $d=8$ (Table~\ref{tab:e6}, Figure~\ref{fig:e6}).
 
-\begin{table}[tbp]
+\begin{table}[htbp]
   \centering
   \caption{E6 ($d=8$, \texttt{P2\_barrier}): Rank-cap and quadrature ablation proving that $\rho=0.00$ failure is structural pivot starvation rather than rank truncation, whereas $\rho=0.85$ converges rapidly with TTN achieving 425$\times$ faster builds than TT at $(n_q=24, r_{\mathrm{cap}}=32)$.}
   \label{tab:e6}
@@ -265,7 +264,7 @@ To test whether this breakdown is merely an artifact of insufficient quadrature 
   \end{adjustbox}
 \end{table}
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig5_ablation_e6.pdf}
   \caption{E6 ($d=8$, \texttt{P2\_barrier}): Sensitivity of TT-Cross and TTN-Cross relative error to quadrature order $n_q$ and rank cap $r_{\mathrm{cap}}$.}
@@ -273,12 +272,11 @@ To test whether this breakdown is merely an artifact of insufficient quadrature 
 \end{figure}
 
 Table~\ref{tab:e6} confirms the mechanism decisively: at $\rho=0.00$, raising $n_q$ to $24$ and $r_{\mathrm{cap}}$ to $32$ leaves TT stuck at rank $1$ ($100\%$ error) and TTN at rank $7$ ($63.8\%$ error). Because the survival probability $\mathbb{P}(\min_{1\le i\le 8} S_{T,i} > 85)$ shrinks exponentially across 8 independent coordinates, black-box cross fibers overwhelmingly land in the zero knock-out region (\emph{pivot starvation}). At $\rho=0.85$, where assets move coherently along the leading PCA mode, TTN reaches $2.23\times 10^{-4}$ error in \textbf{13\,ms} versus $5.522$\,s for TT (\textbf{425$\times$ faster} and $7\times$ more accurate).
-\FloatBarrier
 
 \subsection{E3, E5, and E8: Empirical S\&P~500 Regimes ($d=8$ and $d=16$) and Multi-Seed Stability}
 Table~\ref{tab:e3e5} and Figure~\ref{fig:e5} evaluate frozen 2017 normal and 2020 crisis S\&P~500 regimes across $d=8$ (E3) and $d=16$ (E5), while Table~\ref{tab:e8} reports 5-seed median and interquartile range (IQR) stability at $d=8$ (E8).
 
-\begin{table}[tbp]
+\begin{table}[htbp]
   \centering
   \caption{E3 ($d=8$) and E5 ($d=16$): Single-shot empirical S\&P~500 benchmarks under single-threaded BLAS parity (auto-generated from \texttt{exp3\_empirical\_regimes.csv} and \texttt{exp5\_d16\_scaling.csv}).}
   \label{tab:e3e5}
@@ -289,14 +287,14 @@ Table~\ref{tab:e3e5} and Figure~\ref{fig:e5} evaluate frozen 2017 normal and 202
   \end{adjustbox}
 \end{table}
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig4_d16_scaling_e5.pdf}
   \caption{E5 ($d=16$): Pricing error and single-threaded wall-clock time on frozen 2017 normal and 2020 crisis S\&P~500 correlation matrices.}
   \label{fig:e5}
 \end{figure}
 
-\begin{table}[tbp]
+\begin{table}[htbp]
   \centering
   \caption{E8 ($d=8$, 5 independent seeds): Median relative error, interquartile range (IQR), worst-case error, and median wall-clock time across empirical regimes.}
   \label{tab:e8}
@@ -313,12 +311,11 @@ Real market data directly validates our synthetic phase map:
   \item \textbf{Single-shot QMC superiority:} Despite fast TTN builds, adaptive PCA-Sobol QMC+CV prices \texttt{P1\_arith} in $0.5\text{--}5.0$\,ms across both $d=8$ and $d=16$. On discontinuous \texttt{P2\_barrier} at $d=16$, QMC remains rock-solid ($6.6\times 10^{-4}$--$9.0\times 10^{-4}$ error in $403\text{--}439$\,ms), whereas TT ($4.8\%\text{--}10.3\%$) and TTN ($19.7\%\text{--}100\%$) degrade sharply.
   \item \textbf{Multi-seed reliability (E8):} Across 5 independent seeds on \texttt{P1\_arith}, TT-PCA exhibits tight error dispersion ($\mathrm{IQR} = 3.57\times 10^{-5}$--$5.31\times 10^{-5}$) and TTN-PCA delivers $4.5\text{--}5.5$\,ms median builds, whereas on \texttt{P2\_barrier} both tensor networks exhibit $10^{-2}$-scale median errors and wide IQRs compared to QMC's $3.9\times 10^{-4}$--$4.8\times 10^{-4}$ median error.
 \end{itemize}
-\FloatBarrier
 
 \subsection{E4 and E7: Parametric Chebyshev-TT Amortization and Spectral Greeks}
 Single-shot pricing favors QMC-SOTA, but real-time risk engines, XVA simulations, and calibration loops require thousands of repeated evaluations across shifting market states. Table~\ref{tab:e4} and Figure~\ref{fig:e4} report honest offline+online amortization for our memoized 4D Parametric Chebyshev-TT surrogate, and Table~\ref{tab:e7} compares spectral Greeks against CRN-QMC Greeks.
 
-\begin{table}[tbp]
+\begin{table}[htbp]
   \centering
   \caption{E4 ($d=8$): Honest offline+online amortization of memoized 4D Parametric Chebyshev-TT against adaptive PCA-Sobol QMC-SOTA.}
   \label{tab:e4}
@@ -329,14 +326,14 @@ Single-shot pricing favors QMC-SOTA, but real-time risk engines, XVA simulations
   \end{adjustbox}
 \end{table}
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig3_amortization_e4.pdf}
   \caption{E4 ($d=8$): Cumulative wall-clock time of memoized Parametric Chebyshev-TT versus classical PCA-Sobol QMC-SOTA across query count $N$. Dots mark exact break-even thresholds $N_{\mathrm{be}}$.}
   \label{fig:e4}
 \end{figure}
 
-\begin{table}[tbp]
+\begin{table}[htbp]
   \centering
   \caption{E7 ($d=8$): Online portfolio-scale Delta ($\partial_{\theta_S}V$) and Vega ($\partial_{\theta_\sigma}V$) accuracy and latency: single-pass CRN-QMC (65{,}536 samples) versus Chebyshev-TT exact spectral differentiation.}
   \label{tab:e7}
@@ -352,14 +349,13 @@ Two critical engineering insights stand out:
   \item \textbf{Practical break-even thresholds:} Online latency is \textbf{0.33--0.51\,$\mu$s} ($15{,}683\times$--$105{,}535\times$ faster than QMC-SOTA). Even when benchmarked against our strong QMC+CV baseline, memoized offline construction ($6.48\text{--}18.32$\,s) breaks even at \textbf{$N_{\mathrm{be}} = 357\text{--}1{,}210$ queries}---well below the $10^4$--$10^6$ valuations typical of intraday risk and XVA grids. Notably, the parametric surrogate succeeds even on \texttt{P2\_barrier} ($1.71\times 10^{-4}$ test error in 2017 normal, $N_{\mathrm{be}}=672$) because expectation smoothing makes $\boldsymbol{\theta}\mapsto V(\boldsymbol{\theta})$ analytic even when the underlying payoff $\Phi(\mathbf{S}_T)$ is discontinuous.
   \item \textbf{Spectral Greeks and noise amplification (E7):} When built from a noise-free oracle (\texttt{P0\_geom}), spectral differentiation achieves $10^{-7}$--$10^{-5}$ Delta/Vega accuracy in \textbf{2.07--2.94\,$\mu$s} ($46{,}957\times$--$66{,}761\times$ speedup over CRN-QMC). When built from a finite-sample 16k QMC+CV oracle (\texttt{P1\_arith}), online speed remains $17{,}706\times$--$28{,}807\times$ ($1.24\text{--}2.02$\,$\mu$s), but Vega error rises to $4.20\times 10^{-3}$ in 2017 normal---empirically confirming Proposition~\ref{prop:spectral_noise}'s $O(n_k^2)$ amplification of stochastic oracle noise. Practitioners requiring $10^{-4}$-accurate spectral Greeks from noisy QMC oracles should therefore use either tighter oracle tolerances ($N_{\mathrm{oracle}} \ge 65{,}536$) or moderate polynomial degrees ($n_k \le 7$).
 \end{enumerate}
-\FloatBarrier
 
 \section{Practitioner's Decision Guide and Threats to Validity}\label{sec:discussion}
 
 \subsection{Operational Decision Matrix}
 Synthesizing E1--E8 yields a clear operational boundary (Table~\ref{tab:guide}) for quantitative developers choosing between classical RQMC and tensor networks.
 
-\begin{table}[tbp]
+\begin{table}[htbp]
   \centering
   \caption{Evidence-based solver selection guide derived from experiments E1--E8.}
   \label{tab:guide}
