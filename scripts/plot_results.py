@@ -95,7 +95,7 @@ def plot_e1b_work_precision():
 
     ax.set_xlabel("Median Single-Threaded Wall-Clock Time (s)")
     ax.set_ylabel("Relative Pricing Error")
-    ax.set_title("E1b ($d=8$, Scrambled Hierarchical \\texttt{P1\\_arith}): Work--Precision Trade-Off".replace("\\texttt{P1\\_arith}", "P1_arith"))
+    ax.set_title("E1b ($d=8$, Scrambled Hierarchical P1 Arith.): Work\u2013Precision Trade-Off")
     ax.grid(True, which="both", linestyle=":", alpha=0.35)
     ax.legend(frameon=False, loc="upper right")
     fig.tight_layout()

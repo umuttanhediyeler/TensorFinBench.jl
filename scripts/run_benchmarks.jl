@@ -226,7 +226,7 @@ function main()
     run_e1_topology()
     run_e2_phase_transition()
     run_e3_empirical()
-    run_e4_amortization()
+    # E4 is executed via scripts/run_e4_and_wp.jl (aligned 1e-3/1e-4 tiers, M_test=200)
     @printf("\n=== ALL BENCHMARKS COMPLETED IN %.2f SECONDS ===\n", (time_ns() - t_all) * 1e-9)
 end
 

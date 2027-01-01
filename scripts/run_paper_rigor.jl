@@ -36,6 +36,8 @@ function warmup_jit()
     qmc_parallel_greeks(m4, p1; n_samples = 256, n_shifts = 4)
     price_tt_quadrature(m4, p2; n_quad = 8, ordering = :pca, tol = 5e-3, max_rank = 6, max_sweeps = 2)
     price_ttn_quadrature(m4, p2; n_quad = 8, coord_mode = :pca, tol = 5e-3, max_rank = 6, max_sweeps = 2)
+    price_tt_quadrature(m4, p0; n_quad = 8, ordering = :pca, tol = 1e-4, max_rank = 6, max_sweeps = 2)
+    price_ttn_quadrature(m4, p0; n_quad = 8, coord_mode = :pca, tol = 1e-4, max_rank = 6, max_sweeps = 2)
     build_market_parametric_tt(m4, p0; n_nodes = [5, 5, 4, 4], oracle = :analytical, tol = 1e-4, max_rank = 6, max_sweeps = 2)
     return nothing
 end
