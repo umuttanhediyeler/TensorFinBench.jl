@@ -85,28 +85,29 @@ def gen_env_macros():
     ]
     write_file("paper/tables/env_macros.tex", "\n".join(lines) + "\n")
 
-    # Empirical regime summary table from data/empirical_meta.toml
     tlines = [
-        r"\begin{tabular}{llcccc}",
+        r"\begin{tabular}{llccccccc}",
         r"\toprule",
-        r"Regime & Window & $d$ & Mean $\bar{\rho}_{ij}$ & $\lambda_1 / d$ & $\lambda_{\min}(C)$ \\",
+        r"Regime & Year ($N_{\text{obs}}$) & $d$ & $\bar{\sigma}$ & $\bar{\rho}_{ij}$ & $\bar{\rho}_{\text{intra}}$ & $\lambda_1 / d$ & $\lambda_{\min}$ & $\kappa(C)$ \\",
         r"\midrule",
     ]
-    for key, label in [
-        ("normal_low_vol_8", ("2017 Normal", "2017-01--2017-12", 8)),
-        ("normal_low_vol_16", ("2017 Normal", "2017-01--2017-12", 16)),
-        ("crisis_high_corr_8", ("2020 Crisis", "2020-02--2020-06", 8)),
-        ("crisis_high_corr_16", ("2020 Crisis", "2020-02--2020-06", 16)),
+    for key, (rname, yr, dim) in [
+        ("normal_low_vol_8", ("2017 Normal", "2017", 8)),
+        ("normal_low_vol_16", ("2017 Normal", "2017", 16)),
+        ("crisis_high_corr_8", ("2020 Crisis", "2020", 8)),
+        ("crisis_high_corr_16", ("2020 Crisis", "2020", 16)),
     ]:
-        if key in meta:
-            e = meta[key]
-            mean_rho = e.get("mean_offdiag_corr", e.get("mean_corr", float("nan")))
-            lam1_frac = e.get("top_eigenvalue_share", e.get("lambda1_ratio", float("nan")))
-            lmin = e.get("min_eigenvalue", e.get("lambda_min", float("nan")))
-            rname, win, dim = label
-            tlines.append(
-                f"{rname} & {win} & {dim} & {mean_rho:.3f} & {lam1_frac * 100:.1f}\\% & {lmin:.4f} \\\\"
-            )
+        e = meta[key]
+        nobs = int(e["n_obs_returns"])
+        mvol = float(e["mean_annualized_vol"])
+        mrho = float(e["mean_off_diag_corr"])
+        intra = float(e["mean_intra_sector_corr"])
+        lam1_pct = 100.0 * float(e["max_eigval"]) / float(dim)
+        lmin = float(e["min_eigval"])
+        cond = float(e["cond_number"])
+        tlines.append(
+            f"{rname} & {yr} ({nobs}) & {dim} & {mvol:.3f} & {mrho:.3f} & {intra:.3f} & {lam1_pct:.1f}\\% & {lmin:.4f} & {cond:.1f} \\\\"
+        )
     tlines += [r"\bottomrule", r"\end{tabular}"]
     write_file("paper/tables/tab_empirical_regimes.tex", "\n".join(tlines) + "\n")
 

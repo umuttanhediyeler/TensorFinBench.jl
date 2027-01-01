@@ -18,7 +18,7 @@ All tensor algebra (`maxvol`, TT-SVD, TT-rounding, 2-site DMRG TT-Cross, Hierarc
 ### 2. $(\rho, d)$ Discontinuity Phase Transition Map (E2 & E5)
 * In PCA coordinates, **higher correlation improves tensor-network compressibility** by concentrating variance into the dominant market mode.
 * **Breakdown regime:** Uncorrelated isotropic markets ($\rho = 0.0$) combined with discontinuous worst-of barrier payoffs (`P2_barrier`) trigger a sharp phase-transition collapse (`d=2: 5.46%`, `d=4: 22.7%`, `d=8: 100%` TT / `74.9%` TTN error). At crisis-level correlation ($\rho = 0.85$), $d=8$ `P2_barrier` error drops back to `2.79e-3` (TT) and `1.43e-5` (TTN).
-* At **$d = 16$** on frozen S&P 500 regimes (`E5`), TTN-PCA builds `P1_arith` in **14–105 ms** (`2.1e-4 – 6.6e-4` error), whereas on discontinuous `P2_barrier` classical PCA-Sobol QMC remains the reliable baseline (`390–396 ms`, `< 9e-4` error).
+* At **$d = 16$** on frozen S&P 500 regimes (`E5`), TTN-PCA builds `P1_arith` in **14–139 ms** (`2.1e-4 – 6.6e-4` error), whereas on discontinuous `P2_barrier` classical PCA-Sobol QMC remains the reliable baseline (`403–439 ms`, `< 9e-4` error).
 
 ![E2 Phase Transition Map](docs/figures/fig2_phase_transition_e2.png)
 
