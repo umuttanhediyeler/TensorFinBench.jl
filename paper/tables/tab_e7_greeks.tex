@@ -1,11 +1,13 @@
-\begin{tabular}{ll|ccc|cccc}
+\begin{tabular}{@{}llrrrrrrr@{}}
 \toprule
-Regime & Payoff & \multicolumn{3}{c|}{CRN-QMC (65k)} & \multicolumn{4}{c}{Cheb-TT Spectral Greeks} \\
- & & $\Delta$-Err & $\mathcal{V}$-Err & Time & $\Delta$-Err & $\mathcal{V}$-Err & Time & Speedup \\
+ & & \multicolumn{3}{c}{CRN-QMC (65{,}536)} & \multicolumn{4}{c}{Cheb-TT Spectral Greeks} \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-9}
+Regime & Payoff & $\Delta$-Err & $\mathcal{V}$-Err & Time & $\Delta$-Err & $\mathcal{V}$-Err & Time & Speedup \\
 \midrule
-2017 Normal & \texttt{P0\_geom} & $4.32 \times 10^{-4}$ & $1.37 \times 10^{-2}$ & 137.8\,ms & $1.66 \times 10^{-6}$ & $9.58 \times 10^{-5}$ & 2.94\,$\mu$s & 46{,}957$\times$ \\
-2017 Normal & \texttt{P1\_arith} & $9.86 \times 10^{-5}$ & $1.01 \times 10^{-4}$ & 35.8\,ms & $1.83 \times 10^{-4}$ & $4.20 \times 10^{-3}$ & 2.02\,$\mu$s & 17{,}706$\times$ \\
-2020 Crisis & \texttt{P0\_geom} & $1.12 \times 10^{-4}$ & $7.99 \times 10^{-5}$ & 138.1\,ms & $5.12 \times 10^{-6}$ & $8.58 \times 10^{-7}$ & 2.07\,$\mu$s & 66{,}761$\times$ \\
-2020 Crisis & \texttt{P1\_arith} & $1.24 \times 10^{-4}$ & $1.06 \times 10^{-4}$ & 35.9\,ms & $4.56 \times 10^{-4}$ & $7.40 \times 10^{-4}$ & 1.24\,$\mu$s & 28{,}807$\times$ \\
+2017 Normal & \texttt{P0\_geom} & $4.32\times 10^{-4}$ & $1.37\times 10^{-2}$ & 137.8\,ms & $1.66\times 10^{-6}$ & $9.58\times 10^{-5}$ & 2.94\,$\mu$s & 46{,}957$\times$ \\
+2017 Normal & \texttt{P1\_arith} & $9.86\times 10^{-5}$ & $1.01\times 10^{-4}$ & 35.8\,ms & $1.83\times 10^{-4}$ & $4.20\times 10^{-3}$ & 2.02\,$\mu$s & 17{,}706$\times$ \\
+\addlinespace[4pt]
+2020 Crisis & \texttt{P0\_geom} & $1.12\times 10^{-4}$ & $7.99\times 10^{-5}$ & 138.1\,ms & $5.12\times 10^{-6}$ & $8.58\times 10^{-7}$ & 2.07\,$\mu$s & 66{,}761$\times$ \\
+2020 Crisis & \texttt{P1\_arith} & $1.24\times 10^{-4}$ & $1.06\times 10^{-4}$ & 35.9\,ms & $4.56\times 10^{-4}$ & $7.40\times 10^{-4}$ & 1.24\,$\mu$s & 28{,}807$\times$ \\
 \bottomrule
 \end{tabular}

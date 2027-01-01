@@ -1,8 +1,7 @@
 """
-Automatically generate all LaTeX tables (`paper/tables/*.tex`), environment
-macros (`paper/tables/env_macros.tex`), and supplementary publication figures
-(`paper/figures/fig4_*.pdf`, `paper/figures/fig5_*.pdf`) directly from
-`results/*.csv` and `*.toml` to guarantee zero code-to-manuscript drift.
+Automatically generate all booktabs-compliant LaTeX tables (`paper/tables/*.tex`),
+environment macros (`paper/tables/env_macros.tex`), and journal-styled figures
+(`fig4`, `fig5`) directly from `results/*.csv` and `*.toml`.
 """
 
 import csv
@@ -19,12 +18,24 @@ os.makedirs("paper/figures", exist_ok=True)
 os.makedirs("results/figures", exist_ok=True)
 
 plt.rcParams.update({
-    "font.family": "sans-serif",
-    "font.size": 10,
+    "font.family": "serif",
+    "font.serif": ["DejaVu Serif", "Times New Roman", "Times"],
+    "mathtext.fontset": "stix",
+    "font.size": 9.5,
+    "axes.titlesize": 10.0,
+    "axes.labelsize": 9.5,
+    "xtick.labelsize": 8.5,
+    "ytick.labelsize": 8.5,
+    "legend.fontsize": 8.2,
     "axes.spines.top": False,
     "axes.spines.right": False,
-    "figure.dpi": 200,
+    "axes.linewidth": 0.8,
+    "figure.dpi": 240,
 })
+
+COL_NAVY = "#1B263B"
+COL_SLATE = "#415A77"
+COL_CRIMSON = "#B23A48"
 
 
 def read_csv(path):
@@ -42,7 +53,7 @@ def tex_sci(val, sig=2):
     mant = v / (10.0 ** exp)
     if -1 <= exp <= 2:
         return f"${v:.{sig}f}$"
-    return f"${mant:.{sig}f} \\times 10^{{{exp}}}$"
+    return f"${mant:.{sig}f}\\times 10^{{{exp}}}$"
 
 
 def tex_time(sec):
@@ -86,17 +97,20 @@ def gen_env_macros():
     write_file("paper/tables/env_macros.tex", "\n".join(lines) + "\n")
 
     tlines = [
-        r"\begin{tabular}{llccccccc}",
+        r"\begin{tabular}{@{}llrrrrrrr@{}}",
         r"\toprule",
-        r"Regime & Year ($N_{\text{obs}}$) & $d$ & $\bar{\sigma}$ & $\bar{\rho}_{ij}$ & $\bar{\rho}_{\text{intra}}$ & $\lambda_1 / d$ & $\lambda_{\min}$ & $\kappa(C)$ \\",
+        r"Regime & Year ($N_{\mathrm{obs}}$) & $d$ & $\bar{\sigma}$ & $\bar{\rho}_{ij}$ & $\bar{\rho}_{\mathrm{intra}}$ & $\lambda_1 / d$ & $\lambda_{\min}$ & $\kappa(C)$ \\",
         r"\midrule",
     ]
-    for key, (rname, yr, dim) in [
+    items = [
         ("normal_low_vol_8", ("2017 Normal", "2017", 8)),
         ("normal_low_vol_16", ("2017 Normal", "2017", 16)),
         ("crisis_high_corr_8", ("2020 Crisis", "2020", 8)),
         ("crisis_high_corr_16", ("2020 Crisis", "2020", 16)),
-    ]:
+    ]
+    for idx, (key, (rname, yr, dim)) in enumerate(items):
+        if idx == 2:
+            tlines.append(r"\addlinespace[4pt]")
         e = meta[key]
         nobs = int(e["n_obs_returns"])
         mvol = float(e["mean_annualized_vol"])
@@ -115,12 +129,16 @@ def gen_env_macros():
 def gen_tab_e1():
     rows = [r for r in read_csv("results/exp1_topology.csv") if int(r["d"]) == 8]
     lines = [
-        r"\begin{tabular}{llcccccc}",
+        r"\begin{tabular}{@{}llrrrrrr@{}}",
         r"\toprule",
-        r"Solver & Coordinate / Ordering & Rel.\ Error & Max Rank & Params & Function Evals & Build Time & $I_{\mathrm{dist}}$ \\",
+        r"Solver & Coordinate / Ordering & Rel.\ Error & $r_{\max}$ & Params & Function Evals & Build Time & $I_{\mathrm{dist}}$ \\",
         r"\midrule",
     ]
+    prev_solver = None
     for r in rows:
+        if prev_solver is not None and r["solver"] != prev_solver:
+            lines.append(r"\addlinespace[4pt]")
+        prev_solver = r["solver"]
         idist = "---" if math.isnan(float(r["i_dist"])) else f"{float(r['i_dist']):.2f}"
         lines.append(
             f"{r['solver']} & {clean_mode(r['mode'])} & {tex_sci(r['rel_error'])} & "
@@ -135,13 +153,17 @@ def gen_tab_e3_e5():
     rows3 = read_csv("results/exp3_empirical_regimes.csv")
     rows5 = read_csv("results/exp5_d16_scaling.csv")
     lines = [
-        r"\begin{tabular}{llc|cc|ccc|ccc}",
+        r"\begin{tabular}{@{}llrrrrrrrrr@{}}",
         r"\toprule",
-        r"Regime & Payoff & $d$ & \multicolumn{2}{c|}{QMC-SOTA} & \multicolumn{3}{c|}{TT-Cross (PCA)} & \multicolumn{3}{c}{TTN-Cross (PCA)} \\",
-        r" & & & Rel.\ Err. & Time & Rel.\ Err. & $r_{\max}$ & Time & Rel.\ Err. & $r_{\max}$ & Time \\",
+        r" & & & \multicolumn{2}{c}{QMC-SOTA} & \multicolumn{3}{c}{TT-Cross (PCA)} & \multicolumn{3}{c}{TTN-Cross (PCA)} \\",
+        r"\cmidrule(lr){4-5} \cmidrule(lr){6-8} \cmidrule(lr){9-11}",
+        r"Regime & Payoff & $d$ & Rel.\ Err. & Time & Rel.\ Err. & $r_{\max}$ & Time & Rel.\ Err. & $r_{\max}$ & Time \\",
         r"\midrule",
     ]
-    for r in rows3 + rows5:
+    all_rows = rows3 + rows5
+    for idx, r in enumerate(all_rows):
+        if idx in (3, 6, 9):
+            lines.append(r"\addlinespace[4pt]")
         reg = "2017 Normal" if r["regime"] == "normal_low_vol" else "2020 Crisis"
         lines.append(
             f"{reg} & {clean_mode(r['payoff'])} & {r['d']} & "
@@ -156,12 +178,14 @@ def gen_tab_e3_e5():
 def gen_tab_e4():
     rows = read_csv("results/exp4_amortization.csv")
     lines = [
-        r"\begin{tabular}{llcccccc}",
+        r"\begin{tabular}{@{}llrrrrrr@{}}",
         r"\toprule",
-        r"Regime & Payoff & QMC-SOTA & Offline (Unique Evals) & Online & Speedup & $N_{\mathrm{be}}$ & Test Rel.\ Err. \\",
+        r"Regime & Payoff & QMC-SOTA & Offline (Evals) & Online & Speedup & $N_{\mathrm{be}}$ & Test Rel.\ Err. \\",
         r"\midrule",
     ]
-    for r in rows:
+    for idx, r in enumerate(rows):
+        if idx == 2:
+            lines.append(r"\addlinespace[4pt]")
         reg = "2017 Normal" if r["regime"] == "normal_low_vol" else "2020 Crisis"
         lines.append(
             f"{reg} & {clean_mode(r['payoff'])} & {tex_time(r['qmc_query_sec'])} & "
@@ -176,13 +200,16 @@ def gen_tab_e4():
 def gen_tab_e6():
     rows = read_csv("results/exp6_p2_ablation.csv")
     lines = [
-        r"\begin{tabular}{ccc|ccc|ccc}",
+        r"\begin{tabular}{@{}rrrrrrrrr@{}}",
         r"\toprule",
-        r"$\rho$ & $n_q$ & $r_{\mathrm{cap}}$ & \multicolumn{3}{c|}{TT-Cross (PCA)} & \multicolumn{3}{c}{TTN-Cross (PCA)} \\",
-        r" & & & Rel.\ Err. & $r_{\max}$ & Time & Rel.\ Err. & $r_{\max}$ & Time \\",
+        r" & & & \multicolumn{3}{c}{TT-Cross (PCA)} & \multicolumn{3}{c}{TTN-Cross (PCA)} \\",
+        r"\cmidrule(lr){4-6} \cmidrule(lr){7-9}",
+        r"$\rho$ & $n_q$ & $r_{\mathrm{cap}}$ & Rel.\ Err. & $r_{\max}$ & Time & Rel.\ Err. & $r_{\max}$ & Time \\",
         r"\midrule",
     ]
-    for r in rows:
+    for idx, r in enumerate(rows):
+        if idx == 6:
+            lines.append(r"\addlinespace[4pt]")
         lines.append(
             f"{float(r['rho']):.2f} & {r['n_quad']} & {r['max_rank_cap']} & "
             f"{tex_sci(r['tt_rel_err'])} & {r['tt_rank']} & {tex_time(r['tt_sec'])} & "
@@ -195,13 +222,16 @@ def gen_tab_e6():
 def gen_tab_e7():
     rows = read_csv("results/exp7_greeks_benchmark.csv")
     lines = [
-        r"\begin{tabular}{ll|ccc|cccc}",
+        r"\begin{tabular}{@{}llrrrrrrr@{}}",
         r"\toprule",
-        r"Regime & Payoff & \multicolumn{3}{c|}{CRN-QMC (65k)} & \multicolumn{4}{c}{Cheb-TT Spectral Greeks} \\",
-        r" & & $\Delta$-Err & $\mathcal{V}$-Err & Time & $\Delta$-Err & $\mathcal{V}$-Err & Time & Speedup \\",
+        r" & & \multicolumn{3}{c}{CRN-QMC (65{,}536)} & \multicolumn{4}{c}{Cheb-TT Spectral Greeks} \\",
+        r"\cmidrule(lr){3-5} \cmidrule(lr){6-9}",
+        r"Regime & Payoff & $\Delta$-Err & $\mathcal{V}$-Err & Time & $\Delta$-Err & $\mathcal{V}$-Err & Time & Speedup \\",
         r"\midrule",
     ]
-    for r in rows:
+    for idx, r in enumerate(rows):
+        if idx == 2:
+            lines.append(r"\addlinespace[4pt]")
         reg = "2017 Normal" if r["regime"] == "normal_low_vol" else "2020 Crisis"
         lines.append(
             f"{reg} & {clean_mode(r['payoff'])} & "
@@ -216,12 +246,14 @@ def gen_tab_e7():
 def gen_tab_e8():
     rows = read_csv("results/exp8_multiseed_stability.csv")
     lines = [
-        r"\begin{tabular}{lllcccc}",
+        r"\begin{tabular}{@{}lllrrrr@{}}",
         r"\toprule",
         r"Regime & Payoff & Solver & Median Rel.\ Err. & Error IQR & Max Error & Median Time \\",
         r"\midrule",
     ]
-    for r in rows:
+    for idx, r in enumerate(rows):
+        if idx in (3, 6, 9):
+            lines.append(r"\addlinespace[4pt]")
         reg = "2017 Normal" if r["regime"] == "normal_low_vol" else "2020 Crisis"
         lines.append(
             f"{reg} & {clean_mode(r['payoff'])} & {clean_mode(r['solver'])} & "
@@ -234,39 +266,41 @@ def gen_tab_e8():
 
 def gen_fig4_d16():
     rows = read_csv("results/exp5_d16_scaling.csv")
-    labels = [f"{'2017' if r['regime']=='normal_low_vol' else '2020'}\n{r['payoff']}" for r in rows]
+    labels = [f"{'2017' if r['regime']=='normal_low_vol' else '2020'}\n{r['payoff'].replace('_', ' ')}" for r in rows]
     x = np.arange(len(labels))
     w = 0.25
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.1))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 3.8))
     for i, (key, name, col) in enumerate([
-        ("qmc_rel_err", "QMC-SOTA", "#101010"),
-        ("tt_rel_err", "TT-Cross (PCA)", "#5C6BC0"),
-        ("ttn_rel_err", "TTN-Cross (PCA)", "#C84B31"),
+        ("qmc_rel_err", "QMC-SOTA", COL_NAVY),
+        ("tt_rel_err", "TT-Cross (PCA)", COL_SLATE),
+        ("ttn_rel_err", "TTN-Cross (PCA)", COL_CRIMSON),
     ]):
         ax1.bar(x + (i - 1) * w, [float(r[key]) for r in rows], width=w, color=col, label=name)
     ax1.set_yscale("log")
-    ax1.set_xticks(x); ax1.set_xticklabels(labels, fontsize=8)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(labels, fontsize=7.8)
     ax1.set_ylabel("Relative Error (log scale)")
-    ax1.set_title("E5 (d=16): Pricing Accuracy on Empirical S&P 500")
-    ax1.grid(axis="y", alpha=0.25)
-    ax1.legend(frameon=False, fontsize=8)
+    ax1.set_title("(a) Pricing Accuracy on S&P 500 ($d=16$)")
+    ax1.grid(axis="y", linestyle=":", alpha=0.35)
+    ax1.legend(frameon=False, fontsize=8.0)
 
     for i, (key, name, col) in enumerate([
-        ("qmc_sec", "QMC-SOTA", "#101010"),
-        ("tt_sec", "TT-Cross (PCA)", "#5C6BC0"),
-        ("ttn_sec", "TTN-Cross (PCA)", "#C84B31"),
+        ("qmc_sec", "QMC-SOTA", COL_NAVY),
+        ("tt_sec", "TT-Cross (PCA)", COL_SLATE),
+        ("ttn_sec", "TTN-Cross (PCA)", COL_CRIMSON),
     ]):
         ax2.bar(x + (i - 1) * w, [float(r[key]) for r in rows], width=w, color=col, label=name)
     ax2.set_yscale("log")
-    ax2.set_xticks(x); ax2.set_xticklabels(labels, fontsize=8)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(labels, fontsize=7.8)
     ax2.set_ylabel("Wall-Clock Time (s, log scale)")
-    ax2.set_title("E5 (d=16): Single-Threaded Build / Pricing Time")
-    ax2.grid(axis="y", alpha=0.25)
+    ax2.set_title("(b) Single-Threaded Build / Pricing Time ($d=16$)")
+    ax2.grid(axis="y", linestyle=":", alpha=0.35)
 
-    fig.tight_layout()
-    fig.savefig("paper/figures/fig4_d16_scaling_e5.pdf", bbox_inches="tight")
-    fig.savefig("results/figures/fig4_d16_scaling_e5.png", bbox_inches="tight")
+    fig.tight_layout(w_pad=1.8)
+    fig.savefig("paper/figures/fig4_d16_scaling_e5.pdf", bbox_inches="tight", pad_inches=0.06)
+    fig.savefig("results/figures/fig4_d16_scaling_e5.png", bbox_inches="tight", pad_inches=0.06)
     plt.close(fig)
     print("[GENERATED] paper/figures/fig4_d16_scaling_e5.pdf")
 
@@ -274,27 +308,27 @@ def gen_fig4_d16():
 def gen_fig5_ablation():
     rows = read_csv("results/exp6_p2_ablation.csv")
     caps = [16, 24, 32]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.0, 4.0))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.4, 3.7))
 
     for ax, rho, title in [
-        (ax1, 0.0, r"E6: $\rho = 0.00$ (Structural Pivot Starvation)"),
-        (ax2, 0.85, r"E6: $\rho = 0.85$ (Rank-Convergent Regime)"),
+        (ax1, 0.0, r"(a) $\rho = 0.00$ (Structural Pivot Starvation)"),
+        (ax2, 0.85, r"(b) $\rho = 0.85$ (Rank-Convergent Regime)"),
     ]:
         sub = [r for r in rows if abs(float(r["rho"]) - rho) < 1e-9]
         for nq, ls in [(16, "--"), (24, "-")]:
             s_nq = [r for r in sub if int(r["n_quad"]) == nq]
-            ax.semilogy(caps, [float(r["tt_rel_err"]) for r in s_nq], marker="o", linestyle=ls, color="#101010", label=f"TT ($n_q={nq}$)")
-            ax.semilogy(caps, [float(r["ttn_rel_err"]) for r in s_nq], marker="s", linestyle=ls, color="#C84B31", label=f"TTN ($n_q={nq}$)")
+            ax.semilogy(caps, [float(r["tt_rel_err"]) for r in s_nq], marker="o", markersize=5, linestyle=ls, color=COL_NAVY, label=f"TT ($n_q={nq}$)")
+            ax.semilogy(caps, [float(r["ttn_rel_err"]) for r in s_nq], marker="s", markersize=5, linestyle=ls, color=COL_CRIMSON, label=f"TTN ($n_q={nq}$)")
         ax.set_xticks(caps)
         ax.set_xlabel(r"Maximum Bond Rank Cap $r_{\mathrm{cap}}$")
         ax.set_ylabel("Relative Error (log scale)")
         ax.set_title(title)
-        ax.grid(True, which="both", alpha=0.25)
-        ax.legend(frameon=False, fontsize=8)
+        ax.grid(True, which="both", linestyle=":", alpha=0.30)
+        ax.legend(frameon=False, fontsize=8.0)
 
-    fig.tight_layout()
-    fig.savefig("paper/figures/fig5_ablation_e6.pdf", bbox_inches="tight")
-    fig.savefig("results/figures/fig5_ablation_e6.png", bbox_inches="tight")
+    fig.tight_layout(w_pad=1.8)
+    fig.savefig("paper/figures/fig5_ablation_e6.pdf", bbox_inches="tight", pad_inches=0.06)
+    fig.savefig("results/figures/fig5_ablation_e6.png", bbox_inches="tight", pad_inches=0.06)
     plt.close(fig)
     print("[GENERATED] paper/figures/fig5_ablation_e6.pdf")
 
