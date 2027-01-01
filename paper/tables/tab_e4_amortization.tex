@@ -1,11 +1,13 @@
-\begin{tabular}{@{}llrrrrrr@{}}
+\begin{tabular}{@{}llcrrrrrrr@{}}
 \toprule
-Regime & Payoff & QMC-SOTA & Offline (Evals) & Online & Speedup & $N_{\mathrm{be}}$ & Test Rel.\ Err. \\
+Regime & Payoff & Target & QMC-SOTA & Offline (Evals) & Online & Speedup & $N_{\mathrm{be}}$ & Rel.\ $L^2$ & Rel.\ $L^\infty$ \\
 \midrule
-2017 Normal & \texttt{P1\_arith} & 7.9\,ms & 9.61\,s (2{,}403) & 0.51\,$\mu$s & 15{,}683$\times$ & \textbf{1{,}210} & $3.89\times 10^{-5}$ \\
-2017 Normal & \texttt{P2\_barrier} & 25.4\,ms & 17.08\,s (2{,}664) & 0.46\,$\mu$s & 55{,}877$\times$ & \textbf{672} & $1.71\times 10^{-4}$ \\
+2017 Normal & \texttt{P1\_arith} & $10^{-3}$ & 566\,$\mu$s & 1.13\,s (1{,}106) & 0.32\,$\mu$s & 1{,}770$\times$ & \textbf{1{,}988} & $9.27\times 10^{-4}$ & $1.24\times 10^{-3}$ \\
+2017 Normal & \texttt{P1\_arith} & $10^{-4}$ & 6.0\,ms & 9.59\,s (2{,}403) & 0.51\,$\mu$s & 11{,}778$\times$ & \textbf{1{,}597} & $9.45\times 10^{-5}$ & $1.22\times 10^{-4}$ \\
+2017 Normal & \texttt{P2\_barrier} & $10^{-3}$ & 12.8\,ms & 17.05\,s (2{,}664) & 0.45\,$\mu$s & 28{,}773$\times$ & \textbf{1{,}328} & $1.29\times 10^{-3}$ & $1.66\times 10^{-3}$ \\
 \addlinespace[4pt]
-2020 Crisis & \texttt{P1\_arith} & 15.8\,ms & 6.48\,s (1{,}620) & 0.33\,$\mu$s & 48{,}562$\times$ & \textbf{411} & $4.30\times 10^{-4}$ \\
-2020 Crisis & \texttt{P2\_barrier} & 51.4\,ms & 18.32\,s (2{,}835) & 0.49\,$\mu$s & 105{,}535$\times$ & \textbf{357} & $3.55\times 10^{-3}$ \\
+2020 Crisis & \texttt{P1\_arith} & $10^{-3}$ & 1.0\,ms & 0.76\,s (749) & 0.26\,$\mu$s & 3{,}975$\times$ & \textbf{726} & $4.08\times 10^{-4}$ & $7.34\times 10^{-4}$ \\
+2020 Crisis & \texttt{P1\_arith} & $10^{-4}$ & 15.9\,ms & 6.45\,s (1{,}620) & 0.32\,$\mu$s & 49{,}525$\times$ & \textbf{406} & $3.48\times 10^{-4}$ & $6.88\times 10^{-4}$ \\
+2020 Crisis & \texttt{P2\_barrier} & $10^{-3}$ & 25.8\,ms & 18.37\,s (2{,}835) & 0.49\,$\mu$s & 53{,}263$\times$ & \textbf{711} & $2.20\times 10^{-3}$ & $3.35\times 10^{-3}$ \\
 \bottomrule
 \end{tabular}

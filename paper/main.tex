@@ -28,9 +28,9 @@
 ]{hyperref}
 
 \emergencystretch=1.5em
-\renewcommand{\topfraction}{0.85}
-\renewcommand{\bottomfraction}{0.75}
-\renewcommand{\textfraction}{0.12}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.78}
+\renewcommand{\textfraction}{0.10}
 \renewcommand{\floatpagefraction}{0.75}
 \setlength{\abovecaptionskip}{6pt}
 \setlength{\belowcaptionskip}{4pt}
@@ -42,12 +42,13 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\textsc{TensorFinBench.jl: Tensor Networks vs.\ Quasi-Monte Carlo}}
-\fancyhead[R]{\footnotesize\textsc{U.\ G\"uney}}
+\fancyhead[L]{\footnotesize\textit{TensorFinBench.jl}: Tensor Networks vs.\ Quasi-Monte Carlo}
+\fancyhead[R]{\footnotesize U.\ G\"uney}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
 \newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
 \newtheorem{remark}{Remark}
 
 \input{tables/env_macros.tex}
@@ -66,7 +67,7 @@
 \thispagestyle{plain}
 
 \begin{abstract}
-\noindent Low-rank tensor networks have gained rapid traction in computational finance, yet empirical claims in the literature frequently compare tensor approximations against unoptimized plain Monte Carlo, report online evaluation latency without amortizing offline construction costs, or restrict experiments to smooth payoffs under synthetic equicorrelation. We present \texttt{TensorFinBench.jl}, a preregistered (\texttt{prereg-v0.1.0}), dependency-free Julia benchmark comparing rank-adaptive two-site DMRG Tensor-Train Cross (TT-Cross), Hierarchical Binary Tree Tensor Network Cross (TTN-Cross), and memoized Parametric Chebyshev-TT surrogates against a rigorous classical state-of-the-art baseline: 52-bit XOR digitally-shifted PCA-Sobol Quasi-Monte Carlo (QMC) with unbiased leave-one-shift-out Kemna--Vorst control variates. Under strict single-threaded BLAS parity across synthetic factor structures and frozen empirical 2017 (normal) and 2020 (crisis) S\&P~500 correlation matrices ($d \in \{2,4,8,16\}$, experiments E1--E8), we establish four findings. (1)~On scrambled hierarchical 8D correlations, Fiedler spectral ordering reduces 1D mutual-information entanglement distance by 60.4\%, yet global market-factor coupling pins 1D TT ranks at the cap; Hierarchical TTN cuts evaluations and build time by 18--24$\times$, while PCA rotation collapses bond rank to 4--5 (1\,ms TTN build). (2)~In PCA coordinates, higher correlation \emph{improves} tensor compressibility, whereas uncorrelated isotropic markets ($\rho=0$) combined with discontinuous worst-of barriers trigger structural pivot starvation (up to 100\% error at $d=8$), persisting even when increasing quadrature nodes to $n_q=24$ and rank cap to $r_{\mathrm{cap}}=32$ (E6). (3)~For single-shot pricing across empirical 8D and 16D regimes (E3, E5, E8), PCA-Sobol QMC-SOTA remains undefeated in reliability and speed on discontinuous payoffs, whereas TTN-PCA achieves 14--139\,ms builds on 16D arithmetic baskets. (4)~For repeated queries, memoized Parametric Chebyshev-TT achieves 0.33--0.51\,$\mu$s online pricing (15{,}683$\times$--105{,}535$\times$ speedup) with exact break-even thresholds $N_{\mathrm{be}} \in [357, 1{,}210]$ (E4), and 1.24--2.94\,$\mu$s spectral Greeks (17{,}706$\times$--66{,}761$\times$ speedup, E7) while revealing $O(n_k^2)$ derivative amplification of stochastic oracle noise.
+\noindent Low-rank tensor networks have gained rapid traction in computational finance, yet empirical claims in the literature frequently compare tensor approximations against unoptimized plain Monte Carlo, report online evaluation latency without amortizing offline construction costs, or validate parametric surrogates on narrow synthetic regimes. We present \texttt{TensorFinBench.jl}, a preregistered (\texttt{prereg-v0.1.0}), dependency-free Julia benchmark comparing rank-adaptive two-site DMRG Tensor-Train Cross (TT-Cross), Hierarchical Binary Tree Tensor Network Cross (TTN-Cross), and memoized Parametric Chebyshev-TT surrogates against a rigorous classical state-of-the-art baseline: 52-bit XOR digitally-shifted PCA-Sobol Quasi-Monte Carlo (QMC) with unbiased leave-one-shift-out Kemna--Vorst control variates. Under strict single-threaded BLAS parity across synthetic factor structures and frozen empirical 2017 (normal) and 2020 (crisis) S\&P~500 correlation matrices ($d \in \{2,4,8,16\}$, experiments E1--E8), we establish four findings. (1)~On scrambled hierarchical 8D correlations, Fiedler spectral ordering reduces 1D mutual-information entanglement distance by 60.4\%, yet global market-factor coupling pins 1D TT ranks; Hierarchical TTN cuts build time by 22--24$\times$, while PCA rotation plus work--precision profiling (E1b) shows TTN-PCA matching QMC-SOTA at $10^{-4}$ accuracy ($3.1$\,ms vs.\ $2.0$--$4.0$\,ms) and outperforming 1D TT-PCA by up to 531$\times$. (2)~In PCA coordinates, higher correlation \emph{improves} tensor compressibility while exposing a 1D quadrature floor on shifted-kink rank-1 payoffs (E6b); conversely, uncorrelated isotropic markets ($\rho=0$) with discontinuous worst-of barriers trigger structural pivot starvation (100\% TT / 63.8\% TTN error at $d=8$), persisting at $n_q=24$ and $r_{\mathrm{cap}}=32$ (E6). (3)~For single-shot pricing across empirical 8D/16D regimes and 20-seed stability sweeps (E3, E5, E8), PCA-Sobol QMC-SOTA remains undefeated on discontinuous payoffs, whereas TTN-PCA builds 16D arithmetic baskets in 14--139\,ms. (4)~When aligned to identical target tolerances ($10^{-3}$ and $10^{-4}$) and validated over $M_{\mathrm{test}}=200$ Sobol parameter points (E4), memoized Parametric Chebyshev-TT achieves 0.26--0.51\,$\mu$s online pricing with exact break-even thresholds $N_{\mathrm{be}} \in [406, 1{,}988]$; against an apples-to-apples parallel-shift CRN-QMC baseline over $M_{\mathrm{test}}=50$ points (E7), exact spectral Greeks achieve 1.31--3.03\,$\mu$s queries (4{,}540$\times$--11{,}357$\times$ online speedup, $N_{\mathrm{be}}^{\mathrm{G}} \in [1, 774]$) while empirically confirming $O(n_k^2)$ amplification of stochastic oracle noise.
 
 \medskip
 \noindent\textbf{Keywords:} Tensor-Train Cross; Hierarchical Tree Tensor Networks; Parametric Chebyshev Interpolation; Randomized Quasi-Monte Carlo; Control Variates; Multi-Asset Option Pricing; Reproducible Benchmarking.
@@ -83,19 +84,29 @@ Pricing and hedging multi-asset derivatives requires evaluating high-dimensional
 \end{equation}
 where $\mathbf{Z} \sim \mathcal{N}(\mathbf{0}, I_d)$, $\phi_d(\mathbf{z}) = (2\pi)^{-d/2}\exp(-\tfrac{1}{2}\|\mathbf{z}\|_2^2)$, and $\boldsymbol{\theta}$ collects market and contract parameters. Standard tensor-product quadrature suffers from the curse of dimensionality $O(n^d)$. Over the past decade, low-rank tensor formats---notably Tensor-Train (TT)~\cite{oseledets2011tensor}, black-box TT-Cross~\cite{oseledets2010ttcross,savostyanov2011fast}, Hierarchical Tucker / Tree Tensor Networks (TTN)~\cite{grasedyck2010hierarchical}, and Parametric Chebyshev-TT surrogates~\cite{glau2020lowrank}---have been proposed to compress $O(n^d)$ grids into $O(d n r^2)$ or $O(d n r + d r^3)$ parameters.
 
-Despite rapid methodological progress, empirical benchmarks in computational finance exhibit three recurring methodological gaps:
+Despite rapid methodological progress, empirical benchmarks in computational finance exhibit three recurring gaps:
 \begin{enumerate}[leftmargin=*, itemsep=2pt]
-  \item \textbf{Weak classical baselines:} Tensor networks are often compared against plain pseudorandom Monte Carlo ($O(N^{-1/2})$) rather than modern Randomized Quasi-Monte Carlo (RQMC) with Principal Component Analysis (PCA) dimension reduction~\cite{caflisch1997valuation,lecuyer2002recent} and analytical control variates~\cite{kemna1990pricing}.
-  \item \textbf{Unamortized online timing:} Reports of $10^4\times$--$10^5\times$ online speedups frequently omit the offline tensor construction time, obscuring the exact query count $N_{\mathrm{be}}$ at which a tensor surrogate actually outperforms classical QMC in cumulative wall-clock time.
-  \item \textbf{Limited correlation and regularity stress testing:} Empirical equity markets exhibit multi-sector hierarchical clustering in calm periods and strong single-mode collapse during crises, while exotic products introduce $C^0$ kinks and codimension-1 knock-out discontinuities that challenge cross-interpolation pivot discovery.
+  \item \textbf{Weak classical baselines:} Tensor networks are often compared against plain pseudorandom Monte Carlo ($O(N^{-1/2})$) rather than modern Randomized Quasi-Monte Carlo (RQMC) with Principal Component Analysis (PCA) dimension reduction~\cite{caflisch1997valuation,acworth1998comparison,lecuyer2002recent} and analytical control variates~\cite{kemna1990pricing,glasserman2004monte}.
+  \item \textbf{Unamortized online timing and single-point validation:} Reports of $10^4\times$--$10^5\times$ online speedups frequently omit offline tensor construction costs, mismatch accuracy targets between online surrogates and classical baselines, or test accuracy at isolated points rather than across the full parameter hypercube.
+  \item \textbf{Limited correlation, regularity, and work--precision testing:} Empirical equity markets exhibit multi-sector hierarchical clustering in calm periods and strong single-mode collapse during crises, while exotic products introduce $C^0$ kinks and codimension-1 knock-out discontinuities that expose separate quadrature-discretization and cross-interpolation error regimes.
 \end{enumerate}
 
-\paragraph{Contributions.} To resolve these gaps transparently, we preregistered our experimental protocol (\texttt{prereg-v0.1.0}, commit \texttt{be2d340}) prior to implementing any tensor solver and built \texttt{TensorFinBench.jl} entirely on Julia's standard \texttt{LinearAlgebra} library without external tensor dependencies. All tables and environment statistics in this manuscript are generated directly from benchmark CSV and TOML artifacts to eliminate code-to-manuscript drift. Specifically, we contribute:
+\paragraph{Contributions.} To resolve these gaps transparently, we preregistered our experimental protocol (\texttt{prereg-v0.1.0}, commit \texttt{be2d340}) prior to implementing any tensor solver and built \texttt{TensorFinBench.jl} entirely on Julia's standard \texttt{LinearAlgebra} library without external tensor dependencies. All tables and environment statistics in this manuscript are auto-generated directly from benchmark CSV and TOML artifacts. Specifically, we contribute:
 \begin{itemize}[leftmargin=*, itemsep=2pt]
-  \item A clean, pure-Julia, unit-tested (247/247 passing tests) implementation of 52-bit XOR digitally-shifted PCA-Sobol QMC with unbiased leave-one-shift-out Kemna--Vorst control variates, $L^2(\mathcal{N})$-weighted two-site DMRG TT-Cross, Hierarchical Binary TTN-Cross over spectral correlation dendrograms, and memoized Parametric Chebyshev-TT with exact spectral Greeks.
-  \item Formal analysis of four practical mechanisms: strict unbiasedness of leave-one-shift-out control variates (Proposition~\ref{prop:loocv}), rank-invariant $L^2(\mathcal{N})$ weighting (Proposition~\ref{prop:l2weight}), $O(n_k^2)$ amplification of stochastic oracle noise in Chebyshev spectral Greeks (Proposition~\ref{prop:spectral_noise}), and exact cumulative break-even amortization (Proposition~\ref{prop:breakeven}).
-  \item A comprehensive empirical evaluation (E1--E8) across synthetic hierarchical/equicorrelated models and frozen 2017 normal versus 2020 crisis S\&P~500 correlation matrices up to $d=16$, including rank/quadrature ablations (E6), spectral versus CRN-QMC Greeks (E7), and 5-seed stability statistics (E8).
+  \item A clean, pure-Julia, unit-tested (252/252 passing tests) suite implementing 52-bit XOR digitally-shifted PCA-Sobol QMC with unbiased leave-one-shift-out Kemna--Vorst control variates and parallel-shift CRN Greeks, $L^2(\mathcal{N})$-weighted two-site DMRG TT-Cross, Hierarchical Binary TTN-Cross over spectral correlation dendrograms, and memoized Parametric Chebyshev-TT with exact spectral Greeks.
+  \item Formal analysis of three core numerical mechanisms: strict unbiasedness of leave-one-shift-out control variates (Proposition~\ref{prop:loocv}), rank-invariant $L^2(\mathcal{N})$ weighting with explicit quadrature-versus-compression error decomposition (Proposition~\ref{prop:l2weight}), and $O(n_k^2)$ amplification of stochastic oracle noise in Chebyshev spectral Greeks (Proposition~\ref{prop:spectral_noise}).
+  \item A rigorous empirical evaluation (E1--E8, including E1b work--precision and E6b quadrature-floor tests) across synthetic factor models and frozen 2017 normal versus 2020 crisis S\&P~500 correlation matrices up to $d=16$, aligned precision tiers over $M_{\mathrm{test}}=200$ parameter points (E4), apples-to-apples parallel-shift Greeks over $M_{\mathrm{test}}=50$ points (E7), GC-clean median ablations (E6), and 20-seed stability statistics (E8).
 \end{itemize}
+
+\section{Related Work}\label{sec:related}
+
+Our benchmark sits at the intersection of classical high-dimensional financial simulation and modern low-rank tensor calculus.
+
+\paragraph{Randomized Quasi-Monte Carlo and Financial Sensitivities.} Classical financial engineering establishes RQMC with effective-dimension reduction as the benchmark standard for multi-asset European and basket contracts~\cite{glasserman2004monte,dick2013high}. Caflisch, Morokoff, and Owen~\cite{caflisch1997valuation} and Acworth, Broadie, and Glasserman~\cite{acworth1998comparison} showed that PCA factorizations concentrate variance into leading Sobol coordinates, drastically reducing truncation dimension. To retain base-2 digital $(t,m,s)$-net balance while enabling unbiased error estimation, Owen~\cite{owen1995randomly} and L'Ecuyer and Lemieux~\cite{lecuyer2002recent} developed nested scrambling and digital XOR shifts. Combined with the analytical geometric-basket control variate of Kemna and Vorst~\cite{kemna1990pricing}, PCA-Sobol QMC achieves four orders of magnitude variance reduction on arithmetic baskets. For portfolio sensitivities, Broadie and Glasserman~\cite{broadie1996estimating} analyzed pathwise and likelihood-ratio estimators, while Giles and Glasserman~\cite{giles2006smoking} introduced Adjoint Algorithmic Differentiation (AAD), which computes all $d$ asset-level Greeks at a small constant multiple of a single valuation pass; our E7 study explicitly benchmarks against finite-difference Common Random Numbers (CRN-QMC) and notes AAD as the industrial frontier for per-asset sensitivities.
+
+\paragraph{Low-Rank Tensor Formats and Cross Approximation.} Comprehensive treatments of tensor calculus and scientific computing appear in Hackbusch~\cite{hackbusch2012tensor} and Khoromskij~\cite{khoromskij2018tensor}. Oseledets~\cite{oseledets2011tensor} formalized the Tensor-Train (TT) format, while Grasedyck~\cite{grasedyck2010hierarchical} introduced the Hierarchical Tucker (HT / binary TTN) format, later extended to tree-adaptive approximation by Ballani and Grasedyck~\cite{ballani2015tree}. For black-box function approximation without forming the full $n^d$ tensor, Oseledets and Tyrtyshnikov~\cite{oseledets2010ttcross} combined TT with the \texttt{maxvol} skeleton algorithm~\cite{goreinov2010maxvol}, followed by rank-adaptive two-site DMRG-cross~\cite{savostyanov2011fast}, alternating linear schemes~\cite{holtz2012alternating}, and alternating minimal energy (AMEn) solvers~\cite{dolgov2014alternating}. In quantum chemistry, Barcza et al.~\cite{barcza2011quantum} showed that ordering sites along a 1D chain to minimize mutual-information entanglement distance reduces DMRG bond dimensions; we directly adapt this metric to Gaussian financial copulas.
+
+\paragraph{Tensor Networks in Quantitative Finance.} Tensor approximations have been applied to multi-asset PDEs and quantized finite elements~\cite{kazeev2018quantized}, probability density sampling~\cite{dolgov2020approximation}, and high-dimensional Bermudan optimal stopping via hierarchical tensors~\cite{bayer2023pricing}. Most closely related to our E4 and E7 experiments, Glau, Kressner, and Statti~\cite{glau2020lowrank} introduced low-rank TT approximation of Chebyshev interpolation over parameter domains for fast online option pricing. While~\cite{glau2020lowrank} demonstrated remarkable online evaluation speeds and analyzed polynomial interpolation error~\cite{trefethen2013approximation}, systematic head-to-head benchmarks against digitally-shifted PCA-Sobol QMC+CV under equal accuracy targets, empirical crisis correlation regimes, discontinuous worst-of barriers, and noisy-oracle spectral Greeks remain scarce---the precise gap addressed by \texttt{TensorFinBench.jl}.
 
 \section{Problem Formulation and Empirical Market Regimes}\label{sec:problem}
 
@@ -104,18 +115,18 @@ Under the $d$-asset Black--Scholes--Merton model with constant risk-free rate $r
 \begin{equation}\label{eq:gbm}
   S_{T,i}(\mathbf{z}) = S_{0,i}\exp\!\left(\left(r - \tfrac{1}{2}\sigma_i^2\right)T + \sigma_i\sqrt{T}\,(A\mathbf{z})_i\right), \qquad i=1,\dots,d.
 \end{equation}
-We evaluate three canonical payoff classes spanning decreasing Sobolev regularity:
+We evaluate three canonical payoff classes spanning distinct regularity and intrinsic-rank properties:
 \begin{itemize}[leftmargin=*, itemsep=2pt]
-  \item \textbf{\texttt{P0\_geom} (Smooth in log-space / Analytical):} Equally-weighted geometric basket call $\Phi_{P0}(\mathbf{S}_T) = \max\!\left(\prod_{i=1}^d S_{T,i}^{1/d} - K, 0\right)$ with $K=100$. Its closed-form price, Delta, and Vega follow Kemna and Vorst~\cite{kemna1990pricing} and are verified against 4th-order Richardson finite differences to $10^{-10}$ relative error.
-  \item \textbf{\texttt{P1\_arith} ($C^0$ Piecewise-Smooth Kink):} Equally-weighted arithmetic basket call $\Phi_{P1}(\mathbf{S}_T) = \max\!\left(\tfrac{1}{d}\sum_{i=1}^d S_{T,i} - K, 0\right)$ with $K=100$, whose gradient is discontinuous across the hyperplane $\tfrac{1}{d}\sum_i S_{T,i} = K$.
+  \item \textbf{\texttt{P0\_geom} ($C^0$ Rank-1-Reducible / Analytical):} Equally-weighted geometric basket call $\Phi_{P0}(\mathbf{S}_T) = \max\!\left(\prod_{i=1}^d S_{T,i}^{1/d} - K, 0\right)$ with $K=100$. Although $\Phi_{P0}$ retains a $C^0$ call kink across the exercise boundary (it is \emph{not} $C^\infty$ smooth), the log-basket $\tfrac{1}{d}\sum_i \ln S_{T,i}$ is a scalar Gaussian variable; under equicorrelation $\rho > 0$ in PCA coordinates, $\Phi_{P0}$ depends solely on the leading principal mode $z_1$ and therefore has exact tensor rank $1$. Closed-form price, Delta, and Vega follow Kemna and Vorst~\cite{kemna1990pricing} and are verified against 4th-order Richardson finite differences to $10^{-10}$ relative error.
+  \item \textbf{\texttt{P1\_arith} ($C^0$ Multi-Dimensional Kink):} Equally-weighted arithmetic basket call $\Phi_{P1}(\mathbf{S}_T) = \max\!\left(\tfrac{1}{d}\sum_{i=1}^d S_{T,i} - K, 0\right)$ with $K=100$, whose gradient is discontinuous across the curved log-space surface $\tfrac{1}{d}\sum_i S_{T,i} = K$ and which does not reduce to rank~1.
   \item \textbf{\texttt{P2\_barrier} (Discontinuous Knock-Out):} Terminal worst-of down-and-out call $\Phi_{P2}(\mathbf{S}_T) = \max\!\left(\tfrac{1}{d}\sum_{i=1}^d S_{T,i} - K, 0\right)\cdot\mathbf{1}\!\left\{\min_{1\le i\le d} S_{T,i} > B\right\}$ with $K=100$ and $B=85$, introducing $d$ intersecting codimension-1 indicator discontinuities.
 \end{itemize}
 
 \subsection{Synthetic and Frozen Empirical Correlation Structures}
-We test three correlation families:
+We evaluate three correlation families:
 \begin{enumerate}[leftmargin=*, itemsep=2pt]
-  \item \textbf{Scrambled Hierarchical Factor Models (E1):} $C_{ij} = \beta_{\mathrm{mkt}}^2 + \beta_{\mathrm{sec}}^2\,\mathbf{1}\{g(i)=g(j)\}$ for $i\neq j$ with $\beta_{\mathrm{mkt}}=0.30$, $\beta_{\mathrm{sec}}=0.45$ (4 sectors in $d=8$, 2 sectors in $d=4$), subjected to a fixed deterministic permutation so naive natural ordering separates intra-sector peers.
-  \item \textbf{Equicorrelated Sweep (E2, E6):} $C_{ij} = \rho + (1-\rho)\delta_{ij}$ for $\rho \in \{0.00, 0.30, 0.60, 0.85\}$ and $d \in \{2,4,8\}$.
+  \item \textbf{Scrambled Hierarchical Factor Models (E1, E1b):} $C_{ij} = \beta_{\mathrm{mkt}}^2 + \beta_{\mathrm{sec}}^2\,\mathbf{1}\{g(i)=g(j)\}$ for $i\neq j$ with $\beta_{\mathrm{mkt}}=0.30$, $\beta_{\mathrm{sec}}=0.45$ ($4$ equal sectors in $d=8$), subjected to a fixed deterministic permutation so naive natural ordering separates intra-sector peers.
+  \item \textbf{Equicorrelated Sweep (E2, E6, E6b):} $C_{ij} = \rho + (1-\rho)\delta_{ij}$ for $\rho \in \{0.00, 0.30, 0.60, 0.85\}$ and $d \in \{2,4,8\}$.
   \item \textbf{Frozen Empirical S\&P~500 Regimes (E3, E4, E5, E7, E8):} Constructed from daily log-returns of 16 liquid S\&P~500 constituents spanning four GICS sectors (Technology: \texttt{AAPL, MSFT, NVDA, ORCL}; Financials: \texttt{JPM, BAC, GS, WFC}; Energy: \texttt{XOM, CVX, COP, SLB}; Healthcare: \texttt{JNJ, PFE, UNH, MRK}) across calendar year 2017 (250 return observations, low-volatility sector-clustered regime) and calendar year 2020 (252 return observations, pandemic high-volatility/high-correlation crisis regime). Table~\ref{tab:empirical} reports exact spectral properties loaded from \texttt{data/empirical\_meta.toml}.
 \end{enumerate}
 
@@ -132,58 +143,59 @@ We test three correlation families:
 
 \section{Classical State-of-the-Art Baseline}\label{sec:classical}
 
-A credible benchmark requires a strong classical baseline rather than plain Monte Carlo. Our \texttt{QMC-SOTA} solver combines three variance-reduction techniques:
+Our \texttt{QMC-SOTA} baseline combines three variance-reduction mechanisms~\cite{glasserman2004monte}:
 \begin{enumerate}[leftmargin=*, itemsep=2pt]
-  \item \textbf{PCA Coordinate Rotation:} Let $C = Q\Lambda Q^\top$ with $\lambda_1 \ge \dots \ge \lambda_d > 0$ and set $A_{\mathrm{PCA}} = Q\Lambda^{1/2}$. Assigning leading Sobol coordinates to leading eigenmodes minimizes effective dimension~\cite{caflisch1997valuation}.
-  \item \textbf{52-Bit XOR Digital Shifts:} Rather than Cranley--Patterson modulo-1 shifts (which destroy base-2 digital $(t,m,s)$-net balance of Sobol sequences), we randomize each replicate $m \in \{1,\dots,M\}$ ($M=16$) via bitwise XOR on 52-bit dyadic integers~\cite{lecuyer2002recent}, preserving $O(N^{-1+\varepsilon})$ convergence while yielding independent unbiased replicates for standard-error estimation.
-  \item \textbf{Unbiased Leave-One-Shift-Out Kemna--Vorst Control Variate:} On \texttt{P1\_arith}, we use the correlated geometric basket payoff $Y$ with known exact expectation $\mu_Y = V_{P0}$ as a control variate. Estimating the optimal coefficient $\beta$ from the same replicate introduces finite-sample bias; we instead compute leave-one-shift-out estimates.
+  \item \textbf{PCA Coordinate Rotation:} Let $C = Q\Lambda Q^\top$ with $\lambda_1 \ge \dots \ge \lambda_d > 0$ and set $A_{\mathrm{PCA}} = Q\Lambda^{1/2}$~\cite{caflisch1997valuation,acworth1998comparison}.
+  \item \textbf{52-Bit XOR Digital Shifts:} Each replicate $m \in \{1,\dots,M\}$ ($M=16$) is randomized via bitwise XOR on 52-bit dyadic integers~\cite{lecuyer2002recent}, preserving base-2 digital $(t,m,s)$-net balance and $O(N^{-1+\varepsilon})$ convergence while yielding independent unbiased replicates for standard-error estimation.
+  \item \textbf{Unbiased Leave-One-Shift-Out Kemna--Vorst Control Variate:} On \texttt{P1\_arith}, we pair each path with the geometric basket payoff $Y$ whose exact expectation $\mu_Y = V_{P0}$ is known~\cite{kemna1990pricing}, estimating the optimal control slope via leave-one-shift-out to avoid finite-sample regression bias.
 \end{enumerate}
 
 \begin{proposition}[Strict Unbiasedness of Leave-One-Shift-Out Control Variates]\label{prop:loocv}
-Let $\{(X_m, Y_m)\}_{m=1}^M$ be independent identically distributed randomized QMC shift averages with $\mathbb{E}[X_m] = \mu_X$ and known $\mathbb{E}[Y_m] = \mu_Y$. Define the leave-one-shift-out slope $\hat{\beta}_{(-m)} = \widehat{\mathrm{Cov}}(\{(X_j, Y_j)\}_{j\neq m}) / \widehat{\mathrm{Var}}(\{Y_j\}_{j\neq m})$ and the controlled replicate $\tilde{X}_m = X_m - \hat{\beta}_{(-m)}(Y_m - \mu_Y)$. Then $\mathbb{E}[\tilde{X}_m] = \mu_X$ exactly for any finite $M \ge 3$.
+Let $\{(X_m, Y_m)\}_{m=1}^M$ be i.i.d.\ randomized QMC shift averages with $\mathbb{E}[X_m] = \mu_X$ and known $\mathbb{E}[Y_m] = \mu_Y$. Define the leave-one-shift-out slope $\hat{\beta}_{(-m)} = \widehat{\mathrm{Cov}}(\{(X_j, Y_j)\}_{j\neq m}) / \widehat{\mathrm{Var}}(\{Y_j\}_{j\neq m})$ and controlled replicate $\tilde{X}_m = X_m - \hat{\beta}_{(-m)}(Y_m - \mu_Y)$. Then $\mathbb{E}[\tilde{X}_m] = \mu_X$ exactly for any finite $M \ge 3$.
 \end{proposition}
 \begin{proof}
-Since the $M$ digital shifts are independent, $\hat{\beta}_{(-m)}$ is measurable with respect to $\sigma(\{(X_j, Y_j)\}_{j\neq m})$ and hence independent of $(X_m, Y_m)$. By the tower property,
-\[
-  \mathbb{E}[\tilde{X}_m] = \mathbb{E}[X_m] - \mathbb{E}\!\left[\hat{\beta}_{(-m)}\right]\mathbb{E}[Y_m - \mu_Y] = \mu_X - \mathbb{E}\!\left[\hat{\beta}_{(-m)}\right]\cdot 0 = \mu_X. \qedhere
-\]
+Because the $M$ digital shifts are independent, $\hat{\beta}_{(-m)}$ is measurable with respect to $\sigma(\{(X_j, Y_j)\}_{j\neq m})$ and independent of $(X_m, Y_m)$. By the tower property, $\mathbb{E}[\tilde{X}_m] = \mathbb{E}[X_m] - \mathbb{E}[\hat{\beta}_{(-m)}]\mathbb{E}[Y_m - \mu_Y] = \mu_X$.
 \end{proof}
-At $d=8$, this combination achieves a measured variance-reduction factor of $14{,}112\times$--$18{,}039\times$ relative to plain Monte Carlo. For sensitivities (E7), we compute single-pass Common Random Numbers (CRN) central-difference Delta and Vega using identical shifted Sobol streams across bumped states.
+At $d=8$, this combination achieves a measured variance-reduction factor of $14{,}112\times$--$18{,}039\times$ over plain Monte Carlo. For apples-to-apples portfolio sensitivities in E7, we implement single-pass \emph{parallel-shift} Common Random Numbers central-difference Greeks (\texttt{qmc\_parallel\_greeks}), estimating $(\partial_{\theta_S} V, \partial_{\theta_\sigma} V, \partial_r V)$ directly using identical digitally-shifted Sobol streams across bumped states.
 
 \section{Tensor Network Solvers and Analytical Properties}\label{sec:tensor}
 
 \subsection{Two-Panel Gauss--Legendre Quadrature and $L^2(\mathcal{N})$ Measure Weighting}
-Direct TT-Cross approximation of the unweighted payoff $\Phi(\mathbf{S}_T(\mathbf{z}))$ fails in high dimensions because extreme tail corners ($\|\mathbf{z}\|_\infty \approx 6$) carry large exponential payoff values despite negligible Gaussian density ($\phi_d(\mathbf{z}) \approx 10^{-60}$), causing Frobenius-norm SVD truncation to allocate ranks to zero-probability regions. To resolve this, we discretize each coordinate on $[-6, 6]$ using a two-panel Gauss--Legendre rule on $[-6,0]$ and $[0,6]$ via the Golub--Welsch eigendecomposition~\cite{golub1969calculation}, which clusters nodes quadratically around the at-the-money kink $z=0$ while multiplying each weight by the exact 1D standard normal density $\phi(z_j)$.
+Direct TT-Cross approximation of the unweighted payoff $\Phi(\mathbf{S}_T(\mathbf{z}))$ fails in high dimensions because extreme tail corners ($\|\mathbf{z}\|_\infty \approx 6$) carry large exponential payoffs despite negligible Gaussian density ($\phi_d(\mathbf{z}) \approx 10^{-60}$), diverting Frobenius-norm SVD ranks to zero-probability regions. We therefore discretize each coordinate on $[-6, 6]$ using a two-panel Gauss--Legendre rule on $[-6,0]$ and $[0,6]$ via Golub--Welsch eigendecomposition~\cite{golub1969calculation}, clustering nodes quadratically around $z=0$ while multiplying each weight by the exact 1D standard normal density $\phi(z_j)$.
 
-\begin{proposition}[Rank-Invariant $L^2(\mathcal{N})$ Weighting and Quadrature Error Bound]\label{prop:l2weight}
-Let $\{(z_j, w_j)\}_{j=1}^n$ be a 1D positive-weight Gaussian quadrature rule with $s = \max_j \sqrt{w_j} > 0$, $\alpha_j = \sqrt{w_j}/s$, and $c_j = s\sqrt{w_j}$. Define the weighted tensor
+\begin{proposition}[Rank-Invariant $L^2(\mathcal{N})$ Weighting and Total Quadrature--Compression Error Bound]\label{prop:l2weight}
+Let $\{(z_j, w_j)\}_{j=1}^n$ be a 1D positive-weight Gaussian quadrature rule with $s = \max_j \sqrt{w_j} > 0$, $\alpha_j = \sqrt{w_j}/s$, and $c_j = s\sqrt{w_j}$. Denote by $V$ the exact continuous integral~\eqref{eq:expectation}, by $I_n = e^{-rT}\sum_{\mathbf{i}}\Phi(\mathbf{S}_T(\mathbf{z}_{\mathbf{i}}))\prod_{k=1}^d w_{i_k}$ the full $n^d$-point quadrature sum, and define the weighted tensor
 \[
   G(i_1,\dots,i_d) = e^{-rT}\Phi\!\left(\mathbf{S}_T(z_{i_1},\dots,z_{i_d})\right)\prod_{k=1}^d \alpha_{i_k}.
 \]
-Then: (i)~every unfolding rank of $G$ equals the corresponding unfolding rank of the unweighted payoff tensor $F$; (ii)~exact contraction against the rank-1 vector $\mathbf{c}^{\otimes d}$ recovers the full $d$-dimensional quadrature integral $I = \langle G, \mathbf{c}^{\otimes d}\rangle$; and (iii)~for any low-rank approximation $\tilde{G}$ with approximate integral $\tilde{I} = \langle \tilde{G}, \mathbf{c}^{\otimes d}\rangle$,
+Then: (i)~every unfolding rank of $G$ equals the corresponding unfolding rank of the unweighted payoff tensor $F$; (ii)~exact contraction against $\mathbf{c}^{\otimes d}$ recovers $I_n = \langle G, \mathbf{c}^{\otimes d}\rangle$; and (iii)~for any low-rank approximation $\tilde{G}$ with approximate integral $\tilde{I} = \langle \tilde{G}, \mathbf{c}^{\otimes d}\rangle$, the total pricing error decomposes as
 \begin{equation}\label{eq:l2bound}
-  |I - \tilde{I}| \le \|\mathbf{c}\|_2^d\,\|G - \tilde{G}\|_F = s^d\!\left(\sum_{j=1}^n w_j\right)^{d/2}\|G - \tilde{G}\|_F.
+  |V - \tilde{I}| \;\le\; \underbrace{|V - I_n|}_{\text{quadrature error}} \;+\; \underbrace{\|\mathbf{c}\|_2^d\,\|G - \tilde{G}\|_F}_{\text{tensor compression error}} \;=\; |V - I_n| + \left(\sum_{j=1}^n w_j\right)^{d/2}\!\|\widehat{G} - \widehat{\tilde{G}}\|_F,
 \end{equation}
+where $\widehat{G} = s^d G$ is the unnormalized $L^2(\mathcal{N})$-weighted tensor (note that $s^d$ cancels algebraically in the error bound while preventing floating-point underflow in $G$ at large $d$).
 \end{proposition}
 \begin{proof}
-Scaling mode $k$ by the invertible diagonal matrix $\mathrm{diag}(\alpha_1,\dots,\alpha_n)$ leaves all matricization ranks invariant, proving (i). Since $\alpha_j c_j = w_j$, $\langle G, \mathbf{c}^{\otimes d}\rangle = e^{-rT}\sum_{\mathbf{i}} \Phi(\mathbf{z}_{\mathbf{i}})\prod_{k=1}^d w_{i_k} = I$, proving (ii). Applying Cauchy--Schwarz directly yields $|I - \tilde{I}| = |\langle G - \tilde{G}, \mathbf{c}^{\otimes d}\rangle| \le \|\mathbf{c}^{\otimes d}\|_2 \|G - \tilde{G}\|_F = \|\mathbf{c}\|_2^d \|G - \tilde{G}\|_F$, with $\|\mathbf{c}\|_2^2 = s^2\sum_j w_j$.
+Scaling mode $k$ by the invertible diagonal matrix $\mathrm{diag}(\alpha_1,\dots,\alpha_n)$ leaves all matricization ranks invariant, proving (i). Since $\alpha_j c_j = w_j$, $\langle G, \mathbf{c}^{\otimes d}\rangle = I_n$, proving (ii). Triangle inequality plus Cauchy--Schwarz gives $|V - \tilde{I}| \le |V - I_n| + |\langle G - \tilde{G}, \mathbf{c}^{\otimes d}\rangle| \le |V - I_n| + \|\mathbf{c}\|_2^d\|G - \tilde{G}\|_F$, and substituting $\|\mathbf{c}\|_2 = s(\sum_j w_j)^{1/2}$ with $s^d(G - \tilde{G}) = \widehat{G} - \widehat{\tilde{G}}$ yields~\eqref{eq:l2bound}.
 \end{proof}
-Crucially, normalizing by $s = \max_j \sqrt{w_j}$ prevents floating-point underflow in high dimensions ($d=16$) while preserving the exact $L^2(\mathcal{N})$ energy metric inside every SVD truncation.
+
+\begin{remark}[Shifted-Kink Quadrature Floor]
+Equation~\eqref{eq:l2bound} highlights an essential diagnostic: even when a payoff has exact tensor rank~1 ($\|G - \tilde{G}\|_F = 0$), total error cannot fall below the quadrature discretization floor $|V - I_n|$. Because risk-neutral drift shifts the exercise boundary of an ATM geometric basket away from $z_1 = 0$ to $z_1^* = -(r - \tfrac{1}{2}\sigma_G^2)\sqrt{T}/\sigma_G \neq 0$, the $C^0$ kink falls inside the left Gauss--Legendre panel $[-6,0]$, producing oscillatory $O(n_q^{-2})$ algebraic convergence (verified empirically in E6b).
+\end{remark}
 
 \subsection{1D TT-Cross, Entanglement Topology, and Hierarchical Binary TTN-Cross}
-\paragraph{Two-Site DMRG TT-Cross.} Our TT-Cross engine implements rank-adaptive two-site supercore sweeps~\cite{savostyanov2011fast} using the \texttt{maxvol} dominant-submatrix algorithm~\cite{goreinov2010maxvol} and exact SVD truncation at local tolerance $\tau / \sqrt{d-1}$. To isolate variable-ordering effects from basis rotation (E1), we evaluate three coordinate maps: Cholesky ($L$), symmetric matrix square root ($C^{1/2}$, which preserves physical asset identity symmetrically across all modes), and PCA ($Q\Lambda^{1/2}$). For physical asset coordinates, we adapt the quantum-chemistry mutual-information entanglement metric of Barcza et al.~\cite{barcza2011quantum} to Gaussian copulas:
+\paragraph{Two-Site DMRG TT-Cross.} Our TT-Cross engine implements rank-adaptive two-site supercore sweeps~\cite{savostyanov2011fast} using the \texttt{maxvol} dominant-submatrix algorithm~\cite{goreinov2010maxvol} and exact SVD truncation at local tolerance $\tau / \sqrt{d-1}$. To separate physical variable ordering from basis rotation (E1), we evaluate three coordinate maps: Cholesky ($L$), symmetric matrix square root ($C^{1/2}$, preserving physical asset identity symmetrically across all modes), and PCA ($Q\Lambda^{1/2}$). For physical asset coordinates, we adapt the mutual-information entanglement metric of Barcza et al.~\cite{barcza2011quantum} to Gaussian copulas:
 \begin{equation}\label{eq:idist}
   I_{ij} = -\tfrac{1}{2}\ln(1 - C_{ij}^2), \qquad I_{\mathrm{dist}}(\pi) = \sum_{1 \le a < b \le d} I_{\pi(a),\pi(b)}\,(a - b)^2,
 \end{equation}
-and minimize the quadratic bandwidth surrogate via the Fiedler eigenvector of the weighted graph Laplacian $L_I = D_I - I$.
+and minimize its quadratic bandwidth surrogate via the Fiedler eigenvector of the weighted graph Laplacian $L_I = D_I - I$.
 
-\paragraph{Hierarchical Binary TTN-Cross.} Financial correlation matrices with global market factors plus sector blocks do not follow a 1D chain topology; every bipartition of a 1D chain cuts inter-sector and market bonds simultaneously. We construct a balanced binary dimension tree $\mathcal{T}$ over $\{1,\dots,d\}$ ($d=2^k$) via recursive spectral Fiedler bisection of the mutual-information graph and perform bottom-up/top-down interpolatory Hierarchical Tucker cross sweeps~\cite{grasedyck2010hierarchical}. Crucially, exterior enrichment tuples are sampled directly from the 1D Gaussian quadrature probabilities $\{w_j\}$ rather than uniformly over $\{1,\dots,n\}$, concentrating pivot discovery on the active $L^2(\mathcal{N})$ support.
+\paragraph{Hierarchical Binary TTN-Cross.} Financial correlation matrices with a global market factor plus sector blocks do not follow a 1D chain topology. We construct a balanced binary dimension tree $\mathcal{T}$ over $\{1,\dots,d\}$ ($d=2^k$) via recursive spectral Fiedler bisection of the mutual-information graph and perform bottom-up/top-down interpolatory Hierarchical Tucker cross sweeps~\cite{grasedyck2010hierarchical,ballani2015tree}. Exterior enrichment tuples are sampled directly from the 1D Gaussian quadrature probabilities $\{w_j\}$, concentrating pivot discovery on the active $L^2(\mathcal{N})$ support.
 
 \subsection{Memoized Parametric Chebyshev-TT and Spectral Greeks}
-Following Glau, Kressner, and Statti~\cite{glau2020lowrank}, we approximate the smooth parameter-to-price map $\boldsymbol{\theta} = (\theta_S, \theta_K, \theta_\sigma, r) \mapsto V(\boldsymbol{\theta})$ over a 4D hyperrectangle $\prod_{k=1}^4 [a_k, b_k]$ ($\theta_S, \theta_K \in [0.85, 1.15]$, $\theta_\sigma \in [0.75, 1.25]$, $r \in [0.02, 0.08]$) on Chebyshev--Lobatto nodes $x_{k,j} = \cos(\pi j / (n_k - 1))$. Two implementation details are decisive for fair amortization:
+Following Glau, Kressner, and Statti~\cite{glau2020lowrank}, we approximate the smooth parameter-to-price map $\boldsymbol{\theta} = (\theta_S, \theta_K, \theta_\sigma, r) \mapsto V(\boldsymbol{\theta})$ over the 4D hyperrectangle $\Omega = [0.85, 1.15]^2 \times [0.75, 1.25] \times [0.02, 0.08]$ on Chebyshev--Lobatto nodes $x_{k,j} = \cos(\pi j / (n_k - 1))$. Two implementation details govern practical performance:
 \begin{enumerate}[leftmargin=*, itemsep=2pt]
-  \item \textbf{Grid-Point Oracle Memoization:} Multi-sweep TT-Cross revisits previously queried pivot fibers; caching every evaluated index tuple $\mathbf{i}$ in a hash map eliminates redundant QMC oracle calls (reducing offline build time by $4.2\times$ in our tests, from $40.1$\,s to $9.61$\,s).
-  \item \textbf{Exact Spectral Differentiation:} Contracting the Chebyshev-TT cores against the exact $(n_k \times n_k)$ Chebyshev spectral differentiation matrix $D_k$~\cite{trefethen2013approximation} yields $\nabla_{\boldsymbol{\theta}} \tilde{V}(\boldsymbol{\theta})$ in $O(p n r^2)$ time without finite-difference step-size tuning.
+  \item \textbf{Grid-Point Oracle Memoization:} Multi-sweep TT-Cross revisits previously queried pivot fibers; caching every evaluated index tuple $\mathbf{i}$ in a hash map eliminates redundant QMC oracle calls (cutting offline build time by $4.2\times$, from $40.1$\,s to $9.6$\,s on 16k-sample 2017 normal \texttt{P1\_arith}).
+  \item \textbf{Exact Spectral Differentiation:} Contracting the Chebyshev-TT cores against the exact $(n_k \times n_k)$ Chebyshev spectral differentiation matrix $D_k$~\cite{trefethen2013approximation} yields $\nabla_{\boldsymbol{\theta}} \tilde{V}(\boldsymbol{\theta})$ in $O(p n r^2)$ operations without finite-difference step-size tuning.
 \end{enumerate}
 
 \begin{proposition}[Spectral Derivative Amplification of Stochastic Oracle Noise]\label{prop:spectral_noise}
@@ -193,30 +205,30 @@ Suppose the parametric oracle returns $\hat{V}(\boldsymbol{\theta}_{\mathbf{i}})
 \end{equation}
 \end{proposition}
 \begin{proof}
-By linearity of Lagrange interpolation on Chebyshev--Lobatto nodes, the derivative perturbation equals $\tfrac{2}{b_k - a_k}\sum_j (D_k)_{ij}\varepsilon_j$ along mode $k$, whose uniform norm is bounded by $\tfrac{2}{b_k-a_k}\|D_k\|_\infty \delta_{\mathrm{oracle}}$. Classical Markov--Bernstein bounds for Chebyshev differentiation matrices give $\|D_k\|_\infty \asymp n_k^2$~\cite{trefethen2013approximation}.
+By linearity of Lagrange interpolation on Chebyshev--Lobatto nodes, the derivative perturbation along mode $k$ equals $\tfrac{2}{b_k - a_k}\sum_j (D_k)_{ij}\varepsilon_j$, whose uniform norm is bounded by $\tfrac{2}{b_k-a_k}\|D_k\|_\infty \delta_{\mathrm{oracle}}$. Markov--Bernstein bounds for Chebyshev differentiation matrices yield $\|D_k\|_\infty \asymp n_k^2$~\cite{trefethen2013approximation}.
 \end{proof}
 
-\begin{proposition}[Exact Amortization Break-Even Threshold]\label{prop:breakeven}
-Let $t_{\mathrm{QMC}}$ be the per-query wall-clock time of the classical baseline, $t_{\mathrm{off}}$ the offline Chebyshev-TT construction time, and $t_{\mathrm{on}} < t_{\mathrm{QMC}}$ the online evaluation time. Cumulative wall-clock parity $t_{\mathrm{off}} + N t_{\mathrm{on}} \le N t_{\mathrm{QMC}}$ holds if and only if
+\begin{definition}[Cumulative Amortization Break-Even Threshold]\label{def:breakeven}
+Given per-query classical baseline time $t_{\mathrm{QMC}}$, offline surrogate construction time $t_{\mathrm{off}}$, and online surrogate latency $t_{\mathrm{on}} < t_{\mathrm{QMC}}$, the cumulative wall-clock break-even threshold at which $t_{\mathrm{off}} + N t_{\mathrm{on}} \le N t_{\mathrm{QMC}}$ is defined as
 \begin{equation}\label{eq:breakeven}
-  N \ge N_{\mathrm{be}} = \left\lceil \frac{t_{\mathrm{off}}}{t_{\mathrm{QMC}} - t_{\mathrm{on}}} \right\rceil.
+  N_{\mathrm{be}} = \left\lceil \frac{t_{\mathrm{off}}}{t_{\mathrm{QMC}} - t_{\mathrm{on}}} \right\rceil.
 \end{equation}
-\end{proposition}
+\end{definition}
 
 \section{Experimental Protocol, Hardware Parity, and Preregistration Transparency}\label{sec:protocol}
 
-All benchmarks were executed on a single-threaded BLAS environment to ensure strict algorithmic parity: \EnvCPU{} (\EnvArch{}, \EnvOS{}, \EnvRAMGB{}\,GB RAM), Julia~\EnvJuliaVersion{}, \texttt{BLAS.set\_num\_threads(\EnvBLASThreads{})}, git commit \EnvCommit{}. Every timed benchmark script runs an explicit JIT warm-up (\texttt{warmup\_jit()}) prior to measurement so no compilation latency contaminates wall-clock timings.
+All benchmarks were executed under strict single-threaded BLAS parity on \EnvCPU{} (\EnvArch{}, \EnvOS{}, \EnvRAMGB{}\,GB RAM), Julia~\EnvJuliaVersion{}, \texttt{BLAS.set\_num\_threads(\EnvBLASThreads{})}, git commit \EnvCommit{}. Every timed script runs an explicit JIT warm-up (\texttt{warmup\_jit()}) prior to measurement and invokes explicit garbage collection (\texttt{GC.gc()}) with multi-repeat medians on short-latency sweeps (E1b, E6) to suppress GC jitter.
 
-\paragraph{Transparent Preregistration Deviations.} The core hypotheses, payoff classes, correlation matrices, and metrics were locked at tag \texttt{prereg-v0.1.0}. During execution we introduced three documented refinements that strengthened experimental rigor without cherry-picking: (i)~adding grid-point memoization to \texttt{ParametricChebyshevTT} (eliminating redundant cross-sweep oracle queries), (ii)~adding symmetric square-root $C^{1/2}$ coordinates in E1 to cleanly separate physical variable ordering from Cholesky asymmetry, and (iii)~expanding the benchmark with $d=16$ empirical scaling (E5) and reviewer-proofing ablations/stability tests (E6--E8).
+\paragraph{Transparent Preregistration Deviations.} The core hypotheses, payoff classes, correlation matrices, and metrics were locked at tag \texttt{prereg-v0.1.0} (commit \texttt{be2d340}). During execution we introduced four documented refinements that strengthened rigor without cherry-picking: (i)~grid-point memoization inside \texttt{ParametricChebyshevTT}, (ii)~symmetric square-root $C^{1/2}$ coordinates in E1 to isolate ordering from Cholesky asymmetry, (iii)~aligned dual precision tiers ($10^{-3}$ and $10^{-4}$) with $M_{\mathrm{test}}=200$ Sobol parameter validation in E4 and apples-to-apples parallel-shift CRN-QMC Greeks ($M_{\mathrm{test}}=50$) in E7, and (iv)~expanded $d=16$ scaling (E5), work--precision profiling (E1b), ablations (E6, E6b), and 20-seed stability sweeps (E8).
 
 \section{Empirical Results (E1--E8)}\label{sec:results}
 
-\subsection{E1: Topology and Coordinate Hierarchy ($d=8$)}
-Table~\ref{tab:e1} and Figure~\ref{fig:e1} dissect the distinct roles of 1D variable ordering, tree topology, and coordinate rotation on the scrambled 4-sector hierarchical 8D arithmetic basket (\texttt{P1\_arith}).
+\subsection{E1 and E1b: Topology, Coordinate Hierarchy, and Work--Precision Trade-Off ($d=8$)}
+Table~\ref{tab:e1} and Figure~\ref{fig:e1} dissect the distinct roles of 1D variable ordering, tree topology, and coordinate rotation on the scrambled 4-sector hierarchical 8D arithmetic basket (\texttt{P1\_arith}). Because fixed-parameter runs in Table~\ref{tab:e1} achieve different final accuracies ($7.9\times 10^{-5}$ to $2.7\times 10^{-3}$), Figure~\ref{fig:wp} additionally reports an equal-accuracy \emph{work--precision} sweep (E1b) across target tolerances $10^{-2}$ to $10^{-4}$ using 3-repeat median timings.
 
 \begin{table}[htbp]
   \centering
-  \caption{E1 ($d=8$): Scrambled 4-sector hierarchical correlation ($\beta_{\mathrm{mkt}}=0.30$, $\beta_{\mathrm{sec}}=0.45$, \texttt{P1\_arith}). All entries are auto-generated from \texttt{results/exp1\_topology.csv}.}
+  \caption{E1 ($d=8$): Scrambled 4-sector hierarchical correlation ($\beta_{\mathrm{mkt}}=0.30$, $\beta_{\mathrm{sec}}=0.45$, \texttt{P1\_arith}). Auto-generated from \texttt{results/exp1\_topology.csv}.}
   \label{tab:e1}
   \small
   \setlength{\tabcolsep}{5.5pt}
@@ -232,30 +244,50 @@ Table~\ref{tab:e1} and Figure~\ref{fig:e1} dissect the distinct roles of 1D vari
   \label{fig:e1}
 \end{figure}
 
-Three hierarchical levers emerge clearly:
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figures/fig6_work_precision_e1b.pdf}
+  \caption{E1b ($d=8$, scrambled hierarchical \texttt{P1\_arith}): Equal-accuracy work--precision curve (3-repeat median wall-clock time vs.\ relative pricing error) comparing PCA-Sobol QMC+LOO-CV, 1D TT-Cross (PCA), and Hierarchical TTN-Cross (PCA).}
+  \label{fig:wp}
+\end{figure}
+
+Three clear conclusions emerge:
 \begin{itemize}[leftmargin=*, itemsep=2pt]
-  \item \textbf{1D Fiedler ordering helps modestly:} Spectral ordering cuts $I_{\mathrm{dist}}$ by 60.4\% ($43.67 \to 17.31$) and reduces symmetric-$C^{1/2}$ TT evaluations by 22.8\% ($3.91\text{M} \to 3.02\text{M}$), yet global market-factor entanglement keeps 1D TT pinned at the rank cap $r_{\max}=20$ ($786\text{--}920$\,ms).
-  \item \textbf{Hierarchical TTN breaks the 1D chain bottleneck:} On the identical symmetric $C^{1/2}$ coordinates, binary TTN slashes function evaluations by \textbf{18--23$\times$} ($168\text{k--}177\text{k}$) and build time by \textbf{22--24$\times$} ($36\text{--}39$\,ms).
-  \item \textbf{PCA rotation is the dominant compression lever:} Rotating into orthogonal principal components collapses bond rank from $20$ to $4\text{--}5$, cutting TT build time to $18$\,ms and TTN build time to \textbf{1\,ms} ($6{,}649$ evaluations).
+  \item \textbf{1D Fiedler ordering helps modestly:} Spectral ordering cuts $I_{\mathrm{dist}}$ by 60.4\% ($43.67 \to 17.31$) and reduces symmetric-$C^{1/2}$ TT evaluations by 22.8\% ($3.91\text{M} \to 3.02\text{M}$), yet global market-factor entanglement keeps 1D TT pinned at $r_{\max}=20$ ($786\text{--}920$\,ms).
+  \item \textbf{Hierarchical TTN breaks the 1D chain bottleneck:} On identical symmetric $C^{1/2}$ coordinates, binary TTN slashes evaluations by 18--23$\times$ ($168\text{k--}177\text{k}$) and build time by 22--24$\times$ ($36\text{--}39$\,ms).
+  \item \textbf{Equal-accuracy work--precision (E1b):} At matched $\sim 1.5\text{--}2.1\times 10^{-4}$ accuracy in PCA coordinates, Hierarchical TTN-PCA reaches $1.50\times 10^{-4}$ error in \textbf{3.1\,ms} ($r_{\max}=9$), essentially matching QMC-SOTA ($2.0\text{--}4.0$\,ms for $7.6\times 10^{-5}\text{--}2.1\times 10^{-4}$ error), whereas 1D TT-PCA requires \textbf{1.646\,s} ($r_{\max}=20$)---making TTN \textbf{531$\times$ faster} than 1D TT at matched accuracy.
 \end{itemize}
 
-\subsection{E2 and E6: The $(\rho, d)$ Discontinuity Phase Transition and Structural Breakdown}
-Figure~\ref{fig:e2} maps TT-Cross (PCA) relative error across equicorrelation $\rho \in \{0.00, 0.30, 0.60, 0.85\}$, dimension $d \in \{2,4,8\}$, and payoff regularity (\texttt{P0}, \texttt{P1}, \texttt{P2}).
+\subsection{E2, E6, and E6b: Phase Transition, Structural Pivot Starvation, and Quadrature Floor}
+Figure~\ref{fig:e2} maps TT-Cross (PCA) relative error across equicorrelation $\rho \in \{0.00, 0.30, 0.60, 0.85\}$, dimension $d \in \{2,4,8\}$, and payoff class (\texttt{P0}, \texttt{P1}, \texttt{P2}).
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig2_phase_transition_e2.pdf}
-  \caption{E2: TT-Cross (PCA) relative error phase transition across equicorrelation $\rho$, basket dimension $d$, and payoff regularity.}
+  \caption{E2: TT-Cross (PCA) relative error phase transition across equicorrelation $\rho$, basket dimension $d$, and payoff class.}
   \label{fig:e2}
 \end{figure}
 
-Contrary to naive intuition that stronger correlation increases entanglement, in PCA coordinates \textbf{higher correlation dramatically improves tensor-network compressibility} because variance concentrates into the leading market mode. On \texttt{P1\_arith} at $d=8$, raising $\rho$ from $0.00$ to $0.85$ drops TT bond rank from $24$ ($682$\,ms) to $2$ ($5$\,ms). Conversely, uncorrelated isotropic markets ($\rho=0.00$) paired with discontinuous worst-of barriers (\texttt{P2\_barrier}) induce a sharp phase-transition collapse: error escalates from $5.46\%$ ($d=2$) to $22.7\%$ ($d=4$) to $100\%$ TT / $74.9\%$ TTN ($d=8$).
-
-To test whether this breakdown is merely an artifact of insufficient quadrature resolution or rank truncation, Experiment~E6 sweeps $n_q \in \{16, 24\}$ and $r_{\mathrm{cap}} \in \{16, 24, 32\}$ at $d=8$ (Table~\ref{tab:e6}, Figure~\ref{fig:e6}).
+Figure~\ref{fig:e2} reveals two distinct error regimes that directly validate Proposition~\ref{prop:l2weight}:
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Shifted-kink 1D quadrature floor on \texttt{P0\_geom} (E6b):} Notice in Figure~\ref{fig:e2}(a) that at $d=8$, \texttt{P0\_geom} error is $6.2\times 10^{-5}$ at $\rho=0.00$ yet jumps to $2.5\times 10^{-3}\text{--}5.3\times 10^{-3}$ for $\rho \ge 0.30$. This is \emph{not} tensor-rank failure: Table~\ref{tab:e6b} proves that at $\rho=0.85$, both TT and TTN recover exact rank $r_{\max} = 1$ across all $n_q \in \{16,24,32,48\}$. Because $\Phi_{P0}$ collapses onto the single leading PCA mode $z_1$ whose shifted kink $z_1^* \approx -0.081$ falls off the two-panel boundary $z_1=0$, the $2.48\times 10^{-3}$ error at $n_q=16$ is purely the 1D quadrature error $|V - I_n|$ in~\eqref{eq:l2bound}, dropping by an order of magnitude to $2.38\times 10^{-4}$ at $n_q=24$ with oscillatory $O(n_q^{-2})$ behavior.
+  \item \textbf{Structural pivot starvation on \texttt{P2\_barrier} (E6):} Conversely, uncorrelated isotropic markets ($\rho=0.00$) paired with discontinuous worst-of barriers trigger a sharp collapse ($5.46\%$ at $d=2$, $22.7\%$ at $d=4$, $100\%$ TT / $74.9\%$ TTN at $d=8$). To prove this is not an artifact of low quadrature order or rank caps, Table~\ref{tab:e6} and Figure~\ref{fig:e6} report GC-clean 5-repeat median ablations over $n_q \in \{16,24\}$ and $r_{\mathrm{cap}} \in \{16,24,32\}$. At $\rho=0.00$, raising $n_q$ to $24$ and $r_{\mathrm{cap}}$ to $32$ leaves TT pinned at rank~1 ($1.00\times 10^{0}$ error, $1.7$\,ms) and TTN at rank~7 ($6.38\times 10^{-1}$ error, $2.2$\,ms) because the survival probability $\mathbb{P}(\min_{1\le i\le 8} S_{T,i} > 85)$ shrinks exponentially across 8 independent modes, causing black-box fibers to miss the surviving support (\emph{pivot starvation}). At $\rho=0.85$, TTN reaches $2.23\times 10^{-4}$ error in \textbf{14.6\,ms} versus $5.616$\,s for TT (\textbf{385$\times$ faster} and $7\times$ more accurate).
+\end{enumerate}
 
 \begin{table}[htbp]
   \centering
-  \caption{E6 ($d=8$, \texttt{P2\_barrier}): Rank-cap and quadrature ablation proving that $\rho=0.00$ failure is structural pivot starvation rather than rank truncation, whereas $\rho=0.85$ converges rapidly with TTN achieving 425$\times$ faster builds than TT at $(n_q=24, r_{\mathrm{cap}}=32)$.}
+  \caption{E6b ($d=8$, $\rho=0.85$, \texttt{P0\_geom}): Verification of Proposition~\ref{prop:l2weight}'s quadrature-floor decomposition. Tensor compression recovers exact rank $r_{\max}=1$ identically for TT and TTN; all remaining error stems from 1D Gauss--Legendre discretization across the shifted ATM kink $z_1^* \neq 0$.}
+  \label{tab:e6b}
+  \small
+  \setlength{\tabcolsep}{7pt}
+  \begin{adjustbox}{max width=\textwidth}
+    \input{tables/tab_e6b_quad_floor.tex}
+  \end{adjustbox}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{E6 ($d=8$, \texttt{P2\_barrier}, GC-clean multi-repeat medians): Rank-cap and quadrature ablation proving that $\rho=0.00$ failure is structural pivot starvation rather than rank truncation, whereas $\rho=0.85$ converges rapidly with TTN achieving 385$\times$ faster builds than TT at $(n_q=24, r_{\mathrm{cap}}=32)$.}
   \label{tab:e6}
   \small
   \setlength{\tabcolsep}{6pt}
@@ -271,10 +303,8 @@ To test whether this breakdown is merely an artifact of insufficient quadrature 
   \label{fig:e6}
 \end{figure}
 
-Table~\ref{tab:e6} confirms the mechanism decisively: at $\rho=0.00$, raising $n_q$ to $24$ and $r_{\mathrm{cap}}$ to $32$ leaves TT stuck at rank $1$ ($100\%$ error) and TTN at rank $7$ ($63.8\%$ error). Because the survival probability $\mathbb{P}(\min_{1\le i\le 8} S_{T,i} > 85)$ shrinks exponentially across 8 independent coordinates, black-box cross fibers overwhelmingly land in the zero knock-out region (\emph{pivot starvation}). At $\rho=0.85$, where assets move coherently along the leading PCA mode, TTN reaches $2.23\times 10^{-4}$ error in \textbf{13\,ms} versus $5.522$\,s for TT (\textbf{425$\times$ faster} and $7\times$ more accurate).
-
-\subsection{E3, E5, and E8: Empirical S\&P~500 Regimes ($d=8$ and $d=16$) and Multi-Seed Stability}
-Table~\ref{tab:e3e5} and Figure~\ref{fig:e5} evaluate frozen 2017 normal and 2020 crisis S\&P~500 regimes across $d=8$ (E3) and $d=16$ (E5), while Table~\ref{tab:e8} reports 5-seed median and interquartile range (IQR) stability at $d=8$ (E8).
+\subsection{E3, E5, and E8: Empirical S\&P~500 Regimes ($d=8,16$) and 20-Seed Stability}
+Table~\ref{tab:e3e5} and Figure~\ref{fig:e5} evaluate frozen 2017 normal and 2020 crisis S\&P~500 regimes across $d=8$ (E3) and $d=16$ (E5), while Table~\ref{tab:e8} reports 20-seed median, interquartile range (IQR), and worst-case stability at $d=8$ (E8).
 
 \begin{table}[htbp]
   \centering
@@ -290,13 +320,13 @@ Table~\ref{tab:e3e5} and Figure~\ref{fig:e5} evaluate frozen 2017 normal and 202
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig4_d16_scaling_e5.pdf}
-  \caption{E5 ($d=16$): Pricing error and single-threaded wall-clock time on frozen 2017 normal and 2020 crisis S\&P~500 correlation matrices.}
+  \caption{E5 ($d=16$): Pricing error and single-threaded wall-clock time on frozen 2017 normal and 2020 crisis S&P~500 correlation matrices.}
   \label{fig:e5}
 \end{figure}
 
 \begin{table}[htbp]
   \centering
-  \caption{E8 ($d=8$, 5 independent seeds): Median relative error, interquartile range (IQR), worst-case error, and median wall-clock time across empirical regimes.}
+  \caption{E8 ($d=8$, 20 independent seeds): Median relative error, interquartile range (IQR), worst-case error, and median wall-clock time across empirical regimes.}
   \label{tab:e8}
   \small
   \setlength{\tabcolsep}{6pt}
@@ -305,22 +335,22 @@ Table~\ref{tab:e3e5} and Figure~\ref{fig:e5} evaluate frozen 2017 normal and 202
   \end{adjustbox}
 \end{table}
 
-Real market data directly validates our synthetic phase map:
+Real market data directly corroborates the synthetic phase map:
 \begin{itemize}[leftmargin=*, itemsep=2pt]
-  \item \textbf{Crisis compression effect:} Stronger 2020 market-mode dominance ($67.0\%$ variance in $\lambda_1$ at $d=8$; $64.7\%$ at $d=16$) lowers tensor ranks on smooth and $C^0$ baskets. At $d=16$, TTN-PCA builds \texttt{P1\_arith} in \textbf{14\,ms} ($2.13\times 10^{-4}$ error) in 2020 crisis versus $139$\,ms ($6.59\times 10^{-4}$) in 2017 normal---$18\text{--}127\times$ faster than 1D TT ($1.78\text{--}2.46$\,s).
-  \item \textbf{Single-shot QMC superiority:} Despite fast TTN builds, adaptive PCA-Sobol QMC+CV prices \texttt{P1\_arith} in $0.5\text{--}5.0$\,ms across both $d=8$ and $d=16$. On discontinuous \texttt{P2\_barrier} at $d=16$, QMC remains rock-solid ($6.6\times 10^{-4}$--$9.0\times 10^{-4}$ error in $403\text{--}439$\,ms), whereas TT ($4.8\%\text{--}10.3\%$) and TTN ($19.7\%\text{--}100\%$) degrade sharply.
-  \item \textbf{Multi-seed reliability (E8):} Across 5 independent seeds on \texttt{P1\_arith}, TT-PCA exhibits tight error dispersion ($\mathrm{IQR} = 3.57\times 10^{-5}$--$5.31\times 10^{-5}$) and TTN-PCA delivers $4.5\text{--}5.5$\,ms median builds, whereas on \texttt{P2\_barrier} both tensor networks exhibit $10^{-2}$-scale median errors and wide IQRs compared to QMC's $3.9\times 10^{-4}$--$4.8\times 10^{-4}$ median error.
+  \item \textbf{Crisis compression effect:} Stronger 2020 market-mode dominance ($67.0\%$ variance in $\lambda_1$ at $d=8$; $64.7\%$ at $d=16$) compresses tensor ranks on \texttt{P0} and \texttt{P1}. At $d=16$, TTN-PCA builds \texttt{P1\_arith} in \textbf{14.4\,ms} ($2.13\times 10^{-4}$ error) in 2020 crisis versus $139.3$\,ms ($6.59\times 10^{-4}$) in 2017 normal---$18\text{--}123\times$ faster than 1D TT ($1.78\text{--}2.46$\,s).
+  \item \textbf{Single-shot QMC superiority:} Adaptive PCA-Sobol QMC+CV prices \texttt{P1\_arith} in $0.5\text{--}4.9$\,ms up to $d=16$. On discontinuous \texttt{P2\_barrier} at $d=16$, QMC maintains $6.6\times 10^{-4}\text{--}9.0\times 10^{-4}$ error in $403\text{--}439$\,ms, whereas TT ($4.8\times 10^{-2}\text{--}1.0\times 10^{-1}$) and TTN ($2.0\times 10^{-1}\text{--}1.0\times 10^{0}$) suffer severe accuracy loss.
+  \item \textbf{20-seed reliability (E8):} Across 20 independent seeds on \texttt{P1\_arith}, TT-PCA displays narrow error dispersion ($\mathrm{IQR} = 2.24\times 10^{-5}\text{--}6.01\times 10^{-5}$) and TTN-PCA delivers $4.9\text{--}6.0$\,ms median builds with worst-case errors $\le 2.04\times 10^{-3}$. On \texttt{P2\_barrier}, both tensor networks exhibit $10^{-2}$-scale median errors and worst-case spikes up to $8.96\times 10^{-2}$, versus QMC's $3.99\times 10^{-4}\text{--}7.77\times 10^{-4}$ median error ($\max \le 1.99\times 10^{-3}$).
 \end{itemize}
 
-\subsection{E4 and E7: Parametric Chebyshev-TT Amortization and Spectral Greeks}
-Single-shot pricing favors QMC-SOTA, but real-time risk engines, XVA simulations, and calibration loops require thousands of repeated evaluations across shifting market states. Table~\ref{tab:e4} and Figure~\ref{fig:e4} report honest offline+online amortization for our memoized 4D Parametric Chebyshev-TT surrogate, and Table~\ref{tab:e7} compares spectral Greeks against CRN-QMC Greeks.
+\subsection{E4 and E7: Aligned Parametric Chebyshev-TT Amortization and Parallel Spectral Greeks}
+Single-shot pricing favors QMC-SOTA, but real-time risk engines, XVA simulations, and calibration loops issue thousands of queries across shifting market states. To guarantee strict accuracy parity with E3 and E8, Table~\ref{tab:e4} and Figure~\ref{fig:e4} evaluate memoized 4D Parametric Chebyshev-TT at \emph{both} $10^{-3}$ and $10^{-4}$ precision tiers, measuring QMC-SOTA median query time across 20 test states at the exact same tolerance and validating surrogate accuracy across $M_{\mathrm{test}}=200$ independent Sobol points in $\Omega$ via normalized $L^2$ ($\|\tilde{V}-V\|_2 / \|V\|_2$) and $L^\infty$ ($\|\tilde{V}-V\|_\infty / \|V\|_\infty$) errors~\cite{glau2020lowrank}.
 
 \begin{table}[htbp]
   \centering
-  \caption{E4 ($d=8$): Honest offline+online amortization of memoized 4D Parametric Chebyshev-TT against adaptive PCA-Sobol QMC-SOTA.}
+  \caption{E4 ($d=8$, $M_{\mathrm{test}}=200$ Sobol test points): Aligned-precision offline+online amortization of memoized 4D Parametric Chebyshev-TT against adaptive PCA-Sobol QMC-SOTA at both $10^{-3}$ (matching E3/E8) and $10^{-4}$ tolerances.}
   \label{tab:e4}
-  \small
-  \setlength{\tabcolsep}{5pt}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
   \begin{adjustbox}{max width=\textwidth}
     \input{tables/tab_e4_amortization.tex}
   \end{adjustbox}
@@ -329,31 +359,34 @@ Single-shot pricing favors QMC-SOTA, but real-time risk engines, XVA simulations
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig3_amortization_e4.pdf}
-  \caption{E4 ($d=8$): Cumulative wall-clock time of memoized Parametric Chebyshev-TT versus classical PCA-Sobol QMC-SOTA across query count $N$. Dots mark exact break-even thresholds $N_{\mathrm{be}}$.}
+  \caption{E4 ($d=8$): Cumulative wall-clock time of memoized Parametric Chebyshev-TT (solid) versus precision-aligned PCA-Sobol QMC-SOTA (dashed) across query count $N$. Dots mark exact break-even thresholds $N_{\mathrm{be}}$.}
   \label{fig:e4}
 \end{figure}
 
+For sensitivities (E7), we avoid comparing asset-vector QMC against scalar surrogates: Table~\ref{tab:e7} benchmarks exact Chebyshev spectral differentiation directly against our single-pass \emph{parallel-shift} CRN-QMC estimator (\texttt{qmc\_parallel\_greeks}, $32{,}768$ samples) over $M_{\mathrm{test}}=50$ Sobol points in $\Omega$, reporting normalized $L^2$ errors for $\partial_{\theta_S}V$ ($\Delta$) and $\partial_{\theta_\sigma}V$ ($\mathcal{V}$), offline build cost, online latency, and exact Greeks break-even count $N_{\mathrm{be}}^{\mathrm{G}}$.
+
 \begin{table}[htbp]
   \centering
-  \caption{E7 ($d=8$): Online portfolio-scale Delta ($\partial_{\theta_S}V$) and Vega ($\partial_{\theta_\sigma}V$) accuracy and latency: single-pass CRN-QMC (65{,}536 samples) versus Chebyshev-TT exact spectral differentiation.}
+  \caption{E7 ($d=8$, $M_{\mathrm{test}}=50$ Sobol test points): Apples-to-apples portfolio parallel-shift Delta ($\partial_{\theta_S}V$) and Vega ($\partial_{\theta_\sigma}V$) accuracy, latency, offline cost, and break-even threshold $N_{\mathrm{be}}^{\mathrm{G}}$: single-pass Parallel CRN-QMC (32{,}768 samples) versus Chebyshev-TT exact spectral differentiation.}
   \label{tab:e7}
-  \small
-  \setlength{\tabcolsep}{5pt}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
   \begin{adjustbox}{max width=\textwidth}
     \input{tables/tab_e7_greeks.tex}
   \end{adjustbox}
 \end{table}
 
-Two critical engineering insights stand out:
+Three key engineering insights emerge from E4 and E7:
 \begin{enumerate}[leftmargin=*, itemsep=2pt]
-  \item \textbf{Practical break-even thresholds:} Online latency is \textbf{0.33--0.51\,$\mu$s} ($15{,}683\times$--$105{,}535\times$ faster than QMC-SOTA). Even when benchmarked against our strong QMC+CV baseline, memoized offline construction ($6.48\text{--}18.32$\,s) breaks even at \textbf{$N_{\mathrm{be}} = 357\text{--}1{,}210$ queries}---well below the $10^4$--$10^6$ valuations typical of intraday risk and XVA grids. Notably, the parametric surrogate succeeds even on \texttt{P2\_barrier} ($1.71\times 10^{-4}$ test error in 2017 normal, $N_{\mathrm{be}}=672$) because expectation smoothing makes $\boldsymbol{\theta}\mapsto V(\boldsymbol{\theta})$ analytic even when the underlying payoff $\Phi(\mathbf{S}_T)$ is discontinuous.
-  \item \textbf{Spectral Greeks and noise amplification (E7):} When built from a noise-free oracle (\texttt{P0\_geom}), spectral differentiation achieves $10^{-7}$--$10^{-5}$ Delta/Vega accuracy in \textbf{2.07--2.94\,$\mu$s} ($46{,}957\times$--$66{,}761\times$ speedup over CRN-QMC). When built from a finite-sample 16k QMC+CV oracle (\texttt{P1\_arith}), online speed remains $17{,}706\times$--$28{,}807\times$ ($1.24\text{--}2.02$\,$\mu$s), but Vega error rises to $4.20\times 10^{-3}$ in 2017 normal---empirically confirming Proposition~\ref{prop:spectral_noise}'s $O(n_k^2)$ amplification of stochastic oracle noise. Practitioners requiring $10^{-4}$-accurate spectral Greeks from noisy QMC oracles should therefore use either tighter oracle tolerances ($N_{\mathrm{oracle}} \ge 65{,}536$) or moderate polynomial degrees ($n_k \le 7$).
+  \item \textbf{Consistent break-even across precision tiers (E4):} At the $10^{-3}$ tier matching E3/E8 ($t_{\mathrm{QMC}} = 0.6\text{--}1.0$\,ms on \texttt{P1\_arith}), lightweight $[7,7,5,5]$ surrogates built from a 4{,}096-sample QMC+CV oracle require only $0.76\text{--}1.13$\,s offline ($749\text{--}1{,}106$ unique evaluations) and achieve $N_{\mathrm{be}} = 726\text{--}1{,}988$ with $L^2$ errors $4.08\times 10^{-4}\text{--}9.27\times 10^{-4}$. At the tighter $10^{-4}$ tier ($t_{\mathrm{QMC}} = 6.0\text{--}15.9$\,ms), $N_{\mathrm{be}}$ drops to $406\text{--}1{,}597$. On discontinuous \texttt{P2\_barrier}, expectation smoothing makes $\boldsymbol{\theta}\mapsto V(\boldsymbol{\theta})$ analytic, yielding $L^2$ errors of $1.29\times 10^{-3}\text{--}2.20\times 10^{-3}$ and $N_{\mathrm{be}} = 711\text{--}1{,}328$ at $0.45\text{--}0.49\,\mu$s online latency.
+  \item \textbf{Apples-to-apples spectral Greeks and amortization (E7):} Against parallel-shift CRN-QMC ($13.0\text{--}23.9$\,ms per query), exact spectral Greeks run in \textbf{1.31--3.03\,$\mu$s} ($4{,}540\times$--$11{,}357\times$ online speedup). On \texttt{P0\_geom} (analytical oracle), offline build takes $<10$\,ms ($N_{\mathrm{be}}^{\mathrm{G}}=1$) with $L^2$ accuracy $5.8\times 10^{-6}\text{--}1.7\times 10^{-4}$, surpassing CRN-QMC by 15--275$\times$. On \texttt{P1\_arith} (16k QMC+CV oracle), honest amortization breaks even at \textbf{$N_{\mathrm{be}}^{\mathrm{G}} = 506\text{--}774$ queries}.
+  \item \textbf{Empirical confirmation of Proposition~\ref{prop:spectral_noise}:} On 2017 normal \texttt{P1\_arith}, spectral Vega $L^2$ error ($4.23\times 10^{-3}$) is roughly $2\times$ larger than CRN-QMC ($2.21\times 10^{-3}$) despite $9.45\times 10^{-5}$ pricing accuracy---directly illustrating $O(n_k^2)$ amplification of stochastic oracle noise along the volatility mode. Achieving $10^{-4}$ spectral Vega accuracy from noisy QMC oracles requires tighter oracle variance ($\delta_{\mathrm{oracle}} \lesssim 10^{-5}$) or restrained polynomial degree ($n_k \le 7$).
 \end{enumerate}
 
 \section{Practitioner's Decision Guide and Threats to Validity}\label{sec:discussion}
 
 \subsection{Operational Decision Matrix}
-Synthesizing E1--E8 yields a clear operational boundary (Table~\ref{tab:guide}) for quantitative developers choosing between classical RQMC and tensor networks.
+Synthesizing E1--E8 yields an evidence-based operational boundary (Table~\ref{tab:guide}) for quantitative developers choosing between classical RQMC and tensor networks.
 
 \begin{table}[htbp]
   \centering
@@ -365,33 +398,34 @@ Synthesizing E1--E8 yields a clear operational boundary (Table~\ref{tab:guide}) 
     \toprule
     Workload Regime & Recommended Solver & Empirical Rationale \\
     \midrule
-    Single-shot smooth/$C^0$ basket ($N < 350$) & \textbf{PCA-Sobol QMC+CV} & Fastest ($0.5\text{--}5$\,ms up to $d=16$) with unbiased error bars and zero offline setup. \\
-    Single-shot discontinuous barrier (any $d$) & \textbf{PCA-Sobol QMC} & Immune to pivot starvation; $<10^{-3}$ error at $d=16$ where TT/TTN break down (E2, E5, E6). \\
-    Quadrature surrogate in high-$\rho$ smooth/$C^0$ & \textbf{TTN-Cross (PCA)} & $18\text{--}425\times$ faster than 1D TT; $1\text{--}14$\,ms builds in crisis regimes up to $d=16$ (E1, E5, E6). \\
-    Repeated pricing, calibration, XVA ($N > 1{,}200$) & \textbf{Parametric Cheb-TT} & $0.33\text{--}0.51\,\mu$s queries ($N_{\mathrm{be}}=357\text{--}1{,}210$); handles smooth expectation of discontinuous payoffs (E4). \\
-    Real-time portfolio Greeks & \textbf{Cheb-TT Spectral} & $1.2\text{--}2.9\,\mu$s full gradient; ensure tight oracle noise $\delta_{\mathrm{oracle}}$ per Proposition~\ref{prop:spectral_noise} (E7). \\
+    Single-shot smooth/$C^0$ basket ($N < 400$) & \textbf{PCA-Sobol QMC+CV} & Fastest ($0.5\text{--}4.9$\,ms up to $d=16$) with unbiased error bars and zero offline setup (E1b, E3, E5). \\
+    Single-shot discontinuous barrier (any $d$) & \textbf{PCA-Sobol QMC} & Immune to pivot starvation; $<10^{-3}$ error at $d=16$ where TT/TTN break down (E2, E5, E6, E8). \\
+    High-$\rho$ quadrature surrogate ($C^0$ basket) & \textbf{TTN-Cross (PCA)} & $18\text{--}531\times$ faster than 1D TT at matched accuracy; $3.1$\,ms ($d=8$) and $14.4$\,ms ($d=16$) builds (E1, E1b, E5, E6). \\
+    Repeated pricing, calibration, XVA ($N > 2{,}000$) & \textbf{Parametric Cheb-TT} & $0.26\text{--}0.51\,\mu$s queries ($N_{\mathrm{be}}=406\text{--}1{,}988$ across $10^{-3}/10^{-4}$ tiers); handles smooth expectation of barriers (E4). \\
+    Real-time parallel portfolio Greeks & \textbf{Cheb-TT Spectral} & $1.3\text{--}3.0\,\mu$s gradient ($N_{\mathrm{be}}^{\mathrm{G}} \le 774$); control oracle noise $\delta_{\mathrm{oracle}}$ per Proposition~\ref{prop:spectral_noise} (E7). \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
 \subsection{Threats to Validity and Limitations}
 \begin{itemize}[leftmargin=*, itemsep=2pt]
-  \item \textbf{Model scope:} Our study focuses on multi-asset Black--Scholes--Merton dynamics with terminal payoffs. Path-dependent American/Bermudan options and rough/stochastic volatility models introduce additional time-stepping dimensions where QTT or PDE-based TT solvers may exhibit different rank scaling.
-  \item \textbf{Single-threaded CPU parity:} All timings enforce \texttt{BLAS.set\_num\_threads(1)}. While GPU/SIMD parallelization accelerates both QMC path batches and dense BLAS contractions in TT/TTN, relative break-even constants may shift on multi-core or GPU hardware.
-  \item \textbf{Parametric dimension:} E4 and E7 parameterize 4 scalar market/contract factors $(\theta_S, \theta_K, \theta_\sigma, r)$ rather than full $d$-dimensional asset-specific spot/volatility vectors ($2d+2$ parameters); scaling parametric Chebyshev-TT to full per-asset Greeks remains an active frontier.
-  \item \textbf{Black-box cross initialization:} On discontinuous payoffs in low-correlation high dimensions (E6), domain-specific importance sampling or smoothing kernels (e.g., mollified barriers) could mitigate pivot starvation, but would break strict black-box comparability.
+  \item \textbf{Model and payoff scope:} We study terminal multi-asset Black--Scholes--Merton payoffs. Path-dependent American/Bermudan options~\cite{bayer2023pricing} and stochastic/rough volatility models add temporal dimensions where quantized TT (QTT) or PDE solvers may exhibit distinct rank scaling.
+  \item \textbf{Single-threaded CPU parity:} Enforcing \texttt{BLAS.set\_num\_threads(1)} isolates algorithmic complexity; GPU or multi-core SIMD parallelization accelerates both batched QMC paths and dense BLAS tensor contractions, potentially shifting hardware-dependent break-even constants.
+  \item \textbf{Black-box cross implementation vs.\ domain smoothing:} Our TT/TTN engines are pure-Julia implementations of two-site DMRG-cross and HT-cross without domain-specific importance-shifted pivoting or barrier mollification. While alternative solvers such as AMEn~\cite{dolgov2014alternating} or importance-sampled cross schemes could partially mitigate low-$\rho$ pivot starvation on \texttt{P2\_barrier}, they break strict black-box comparability.
+  \item \textbf{Scalar vs.\ per-asset Greeks and AAD:} E4 and E7 parameterize 4 scalar market/contract factors $(\theta_S, \theta_K, \theta_\sigma, r)$ rather than full $2d+2$ per-asset vectors. For high-dimensional per-asset Greeks, Adjoint Algorithmic Differentiation (AAD)~\cite{giles2006smoking} remains the strongest classical baseline against which future high-dimensional parametric TT surrogates should be compared.
 \end{itemize}
 
 \section{Conclusion and Reproducibility}\label{sec:conclusion}
 
-Through a preregistered, dependency-free Julia benchmark (\texttt{TensorFinBench.jl}), we mapped the exact operational boundary between tensor networks and classical state-of-the-art Quasi-Monte Carlo. Classical digitally-shifted PCA-Sobol QMC with leave-one-shift-out Kemna--Vorst control variates remains the gold standard for single-shot multi-asset pricing and discontinuous barriers. Tensor networks win decisively in two distinct regimes: (i)~Hierarchical Binary TTN in PCA coordinates for smooth/$C^0$ high-correlation quadrature (delivering $18\text{--}425\times$ speedups over 1D TT), and (ii)~memoized Parametric Chebyshev-TT surrogates for repeated pricing and risk workloads exceeding $N_{\mathrm{be}} \in [357, 1{,}210]$ queries, where expectation smoothing enables sub-microsecond evaluation even for discontinuous barriers and exact spectral Greeks deliver $10^4\times$--$6\times 10^4\times$ online acceleration.
+Through a preregistered, dependency-free Julia benchmark (\texttt{TensorFinBench.jl}), we established the exact operational boundary between tensor networks and classical state-of-the-art Quasi-Monte Carlo. Digitally-shifted PCA-Sobol QMC with leave-one-shift-out Kemna--Vorst control variates remains undefeated for single-shot pricing and discontinuous worst-of barriers up to $d=16$. Tensor networks excel in two clearly delineated regimes: (i)~Hierarchical Binary TTN in PCA coordinates for high-correlation $C^0$ basket quadrature---matching QMC-SOTA at $10^{-4}$ accuracy in work--precision tests (E1b) while outperforming 1D TT by $18\text{--}531\times$---and (ii)~memoized Parametric Chebyshev-TT surrogates for repeated pricing and parallel portfolio Greeks exceeding $N_{\mathrm{be}} \in [406, 1{,}988]$ queries ($N_{\mathrm{be}}^{\mathrm{G}} \in [1, 774]$), where expectation smoothing recovers $10^{-3}$ accuracy even on discontinuous barriers and exact spectral differentiation delivers sub-3\,$\mu$s gradients.
 
-\paragraph{Reproducibility Statement.} The entire software package (247 unit tests), frozen empirical S\&P~500 datasets, benchmark runners (E1--E8), automated LaTeX table generator, and manuscript source are publicly available under the MIT License at \url{https://github.com/umuttanhediyeler/TensorFinBench.jl}. Every number, table, and figure in this paper can be reproduced from a clean clone via:
+\paragraph{Reproducibility Statement.} The software package (252 unit tests), frozen empirical S\&P~500 datasets, benchmark runners (E1--E8), automated LaTeX table generator, and manuscript source are publicly available under the MIT License at \url{https://github.com/umuttanhediyeler/TensorFinBench.jl}. Every number, table, and figure in this paper can be reproduced from a clean clone via:
 \begin{quote}
 \footnotesize
 \begin{verbatim}
 julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
 julia --project=. scripts/run_benchmarks.jl
+julia --project=. scripts/run_e4_and_wp.jl
 julia --project=. scripts/run_d16_scaling.jl
 julia --project=. scripts/run_paper_rigor.jl
 python3 scripts/plot_results.py
