@@ -53,11 +53,22 @@ function build_parametric_chebyshev_tt(
     diff_mats = [chebyshev_diff_matrix(nodes[k]) for k in 1:p]
     theta_buf = Vector{Float64}(undef, p)
 
+    cache = Dict{Vector{Int}, Float64}()
+    unique_evals = Ref(0)
+
     function f_grid(idx::Vector{Int})::Float64
+        key = copy(idx)
+        val = get(cache, key, NaN)
+        if !isnan(val)
+            return val
+        end
         @inbounds for k in 1:p
             theta_buf[k] = nodes[k][idx[k]]
         end
-        return Float64(f_param(theta_buf))
+        out = Float64(f_param(theta_buf))
+        cache[key] = out
+        unique_evals[] += 1
+        return out
     end
 
     res = tt_cross(
@@ -80,7 +91,7 @@ function build_parametric_chebyshev_tt(
         res.ranks,
         res.max_rank,
         res.n_params,
-        res.n_evals,
+        unique_evals[],
         res.n_sweeps,
         elapsed,
     )
