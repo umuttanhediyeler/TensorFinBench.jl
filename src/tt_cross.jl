@@ -633,45 +633,46 @@ struct TTPricingResult
     total_time_sec::Float64
 end
 
-function _ordered_coordinate_map(m::MarketModel, ordering::Symbol, seed::Int)
+struct CoordinateMap
+    A::Matrix{Float64}
+    perm::Vector{Int}
+    idist::Float64
+end
+
+function _cholesky_coordinate_map(m::MarketModel, perm::Vector{Int})::CoordinateMap
+    d = ndims(m)
+    C_p = scramble_matrix(m.corr, perm)
+    L_p = Matrix(cholesky(Symmetric(C_p)).L)
+    A = Matrix{Float64}(undef, d, d)
+    @inbounds for a in 1:d
+        A[perm[a], :] .= @view L_p[a, :]
+    end
+    return CoordinateMap(A, perm, entanglement_distance(m.corr, perm))
+end
+
+function _sym_sqrt_coordinate_map(m::MarketModel, perm::Vector{Int})::CoordinateMap
+    eig = eigen(Symmetric(m.corr))
+    S_sqrt = eig.vectors * Diagonal(sqrt.(max.(eig.values, 0.0))) * eig.vectors'
+    return CoordinateMap(S_sqrt[:, perm], perm, entanglement_distance(m.corr, perm))
+end
+
+function _ordered_coordinate_map(m::MarketModel, ordering::Symbol, seed::Int)::CoordinateMap
     d = ndims(m)
     if ordering === :pca
-        return (A = m.pca_A, perm = collect(1:d), idist = NaN)
+        return CoordinateMap(m.pca_A, collect(1:d), NaN)
     elseif ordering === :cholesky_natural
         perm = collect(1:d)
-        return (A = m.chol_L, perm = perm, idist = entanglement_distance(m.corr, perm))
+        return CoordinateMap(m.chol_L, perm, entanglement_distance(m.corr, perm))
     elseif ordering === :cholesky_fiedler
-        perm = fiedler_ordering(m.corr; weight = :mutual_info)
-        C_p = scramble_matrix(m.corr, perm)
-        L_p = Matrix(cholesky(Symmetric(C_p)).L)
-        # Map permuted Cholesky factor back to original asset rows: Y = P' * L_p * Z
-        A = Matrix{Float64}(undef, d, d)
-        @inbounds for a in 1:d
-            A[perm[a], :] .= @view L_p[a, :]
-        end
-        return (A = A, perm = perm, idist = entanglement_distance(m.corr, perm))
+        return _cholesky_coordinate_map(m, fiedler_ordering(m.corr; weight = :mutual_info))
     elseif ordering === :cholesky_scrambled
-        perm = deterministic_scramble(d, seed)
-        C_p = scramble_matrix(m.corr, perm)
-        L_p = Matrix(cholesky(Symmetric(C_p)).L)
-        A = Matrix{Float64}(undef, d, d)
-        @inbounds for a in 1:d
-            A[perm[a], :] .= @view L_p[a, :]
-        end
-        return (A = A, perm = perm, idist = entanglement_distance(m.corr, perm))
-    elseif ordering === :sym_sqrt_natural || ordering === :sym_sqrt_fiedler || ordering === :sym_sqrt_scrambled
-        perm = if ordering === :sym_sqrt_natural
-            collect(1:d)
-        elseif ordering === :sym_sqrt_fiedler
-            fiedler_ordering(m.corr; weight = :mutual_info)
-        else
-            deterministic_scramble(d, seed)
-        end
-        eig = eigen(Symmetric(m.corr))
-        S_sqrt = eig.vectors * Diagonal(sqrt.(max.(eig.values, 0.0))) * eig.vectors'
-        # Column k corresponds to asset perm[k] while rows remain in original asset order
-        A = S_sqrt[:, perm]
-        return (A = A, perm = perm, idist = entanglement_distance(m.corr, perm))
+        return _cholesky_coordinate_map(m, deterministic_scramble(d, seed))
+    elseif ordering === :sym_sqrt_natural
+        return _sym_sqrt_coordinate_map(m, collect(1:d))
+    elseif ordering === :sym_sqrt_fiedler
+        return _sym_sqrt_coordinate_map(m, fiedler_ordering(m.corr; weight = :mutual_info))
+    elseif ordering === :sym_sqrt_scrambled
+        return _sym_sqrt_coordinate_map(m, deterministic_scramble(d, seed))
     else
         error("Unknown TT ordering: $ordering")
     end
@@ -700,13 +701,8 @@ function price_tt_quadrature(
     t_total = time_ns()
     d = ndims(m)
     disc = exp(-m.r * m.T)
-    nodes, weights = if quad_rule === :gauss_legendre_2panel
-        gauss_legendre_normal(n_quad; L = 6.0, panels = 2)
-    elseif quad_rule === :gauss_hermite
-        gauss_hermite_prob(n_quad)
-    else
-        error("Unknown quad_rule: $quad_rule (expected :gauss_legendre_2panel or :gauss_hermite)")
-    end
+    qrule = select_normal_quadrature(n_quad, quad_rule)
+    nodes, weights = qrule.nodes, qrule.weights
     coord = _ordered_coordinate_map(m, ordering, seed)
     A = coord.A
 

@@ -196,6 +196,34 @@ Off-diagonal correlations are `beta_market` across sectors and
 `beta_market + beta_sector` within the same sector.
 Returns `(corr, sector_ids)`.
 """
+
+"""
+    EmpiricalRegime
+
+Immutable container for a frozen empirical correlation regime loaded from disk.
+"""
+struct EmpiricalRegime
+    regime::String
+    corr::Matrix{Float64}
+    vols::Vector{Float64}
+    tickers::Vector{String}
+    meta::Dict{String, Any}
+end
+
+"""
+    HierarchicalCorrelation
+
+Immutable container for a synthetic block-hierarchical correlation matrix
+and its asset-to-sector membership vector.
+"""
+struct HierarchicalCorrelation
+    corr::Matrix{Float64}
+    sector_ids::Vector{Int}
+end
+
+Base.iterate(h::HierarchicalCorrelation) = (h.corr, 1)
+Base.iterate(h::HierarchicalCorrelation, state::Int) = state == 1 ? (h.sector_ids, 2) : nothing
+
 function hierarchical_factor_matrix(
     d::Int;
     sectors::Int = 4,
@@ -221,7 +249,7 @@ function hierarchical_factor_matrix(
             C[i, j] = rho_inter
         end
     end
-    return C, sector_ids
+    return HierarchicalCorrelation(C, sector_ids)
 end
 
 """
@@ -274,7 +302,7 @@ function load_empirical_regime(
 
     vols = Float64.(entry["annualized_vols"])
     tickers = String.(entry["tickers"])
-    return (corr = C, vols = vols, tickers = tickers, meta = entry)
+    return EmpiricalRegime(String(regime), C, vols, tickers, entry)
 end
 
 """
@@ -282,7 +310,7 @@ end
 
 Enforce deterministic BLAS threading parity as required by `experiments.toml`.
 """
-function set_benchmark_threading!(; blas_threads::Int = 1)
+function set_benchmark_threading!(; blas_threads::Int = 1)::Int
     BLAS.set_num_threads(blas_threads)
     return BLAS.get_num_threads()
 end

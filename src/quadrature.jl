@@ -10,10 +10,26 @@ Compute `n`-point Gauss–Hermite quadrature nodes and probability weights for
 expectation under the standard normal distribution `Z ~ N(0, 1)`:
 `E[g(Z)] ≈ sum(weights[i] * g(nodes[i]))`, exact for polynomials of degree `<= 2n - 1`.
 """
-function gauss_hermite_prob(n::Int)
+
+"""
+    QuadratureRule
+
+Immutable container for 1D quadrature nodes and probability/integration weights.
+Supports tuple-style destructuring (`nodes, weights = rule`) via `Base.iterate`.
+"""
+struct QuadratureRule
+    nodes::Vector{Float64}
+    weights::Vector{Float64}
+    rule::Symbol
+end
+
+Base.iterate(q::QuadratureRule) = (q.nodes, 1)
+Base.iterate(q::QuadratureRule, state::Int) = state == 1 ? (q.weights, 2) : nothing
+
+function gauss_hermite_prob(n::Int)::QuadratureRule
     @assert n >= 1 "Quadrature order n must be >= 1."
     if n == 1
-        return ([0.0], [1.0])
+        return QuadratureRule([0.0], [1.0], :gauss_hermite)
     end
     # Symmetric tridiagonal Jacobi matrix for probabilist's Hermite polynomials
     # Recurrence: He_{k+1}(z) = z He_k(z) - k He_{k-1}(z) => off-diagonal sqrt(k)
@@ -24,7 +40,7 @@ function gauss_hermite_prob(n::Int)
     weights = [eig.vectors[1, i]^2 for i in 1:n]
     # Enforce exact symmetry and unit probability mass
     weights ./= sum(weights)
-    return (nodes = nodes, weights = weights)
+    return QuadratureRule(nodes, weights, :gauss_hermite)
 end
 
 """
@@ -118,21 +134,21 @@ end
 Compute `n`-point Gauss–Legendre quadrature nodes and weights on `[a, b]`
 via the Golub–Welsch symmetric tridiagonal eigendecomposition.
 """
-function gauss_legendre(n::Int, a::Real, b::Real)
+function gauss_legendre(n::Int, a::Real, b::Real)::QuadratureRule
     @assert n >= 1 "Quadrature order n must be >= 1."
     @assert b > a "Interval must satisfy b > a."
     af, bf = Float64(a), Float64(b)
     mid = 0.5 * (af + bf)
     half = 0.5 * (bf - af)
     if n == 1
-        return (nodes = [mid], weights = [2.0 * half])
+        return QuadratureRule([mid], [2.0 * half], :gauss_legendre)
     end
     dv = zeros(Float64, n)
     ev = [k / sqrt(4.0 * k * k - 1.0) for k in 1:(n - 1)]
     eig = eigen(SymTridiagonal(dv, ev))
     nodes = mid .+ half .* Vector{Float64}(eig.values)
     weights = [2.0 * half * (eig.vectors[1, i]^2) for i in 1:n]
-    return (nodes = nodes, weights = weights)
+    return QuadratureRule(nodes, weights, :gauss_legendre)
 end
 
 """
@@ -144,7 +160,7 @@ quadrature on `[-L, L]` for `Z ~ N(0, 1)`. With `panels = 2` (`[-L, 0]` and
 discretization error on at-the-money option payoff kinks compared to standard
 Gauss–Hermite quadrature.
 """
-function gauss_legendre_normal(n::Int; L::Float64 = 6.0, panels::Int = 2)
+function gauss_legendre_normal(n::Int; L::Float64 = 6.0, panels::Int = 2)::QuadratureRule
     @assert n >= panels >= 1 "Require n >= panels >= 1."
     @assert L > 0.0 "Truncation radius L must be positive."
     edges = collect(range(-L, L; length = panels + 1))
@@ -167,5 +183,21 @@ function gauss_legendre_normal(n::Int; L::Float64 = 6.0, panels::Int = 2)
         end
     end
     weights ./= sum(weights)
-    return (nodes = nodes, weights = weights)
+    return QuadratureRule(nodes, weights, :gauss_legendre_normal)
+end
+
+"""
+    select_normal_quadrature(n_quad::Int, quad_rule::Symbol) -> QuadratureRule
+
+Dispatch 1D standard-normal quadrature construction by rule symbol
+(`:gauss_legendre_2panel` or `:gauss_hermite`).
+"""
+function select_normal_quadrature(n_quad::Int, quad_rule::Symbol)::QuadratureRule
+    if quad_rule === :gauss_legendre_2panel
+        return gauss_legendre_normal(n_quad; L = 6.0, panels = 2)
+    elseif quad_rule === :gauss_hermite
+        return gauss_hermite_prob(n_quad)
+    else
+        error("Unknown quad_rule: \$quad_rule (expected :gauss_legendre_2panel or :gauss_hermite)")
+    end
 end

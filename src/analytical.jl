@@ -22,7 +22,15 @@ function black_scholes_call(S0::Real, K::Real, r::Real, sigma::Real, T::Real)::F
     return S0_f * cdf(_STD_NORMAL, d1) - K_f * disc * cdf(_STD_NORMAL, d2)
 end
 
-function _geometric_basket_moments(m::MarketModel, p::GeometricBasketCall)
+
+struct GeometricBasketMoments
+    F_G::Float64
+    sigma_G::Float64
+    sigma_G2::Float64
+    ws::Vector{Float64}
+end
+
+function _geometric_basket_moments(m::MarketModel, p::GeometricBasketCall)::GeometricBasketMoments
     w = p.weights
     d = ndims(m)
     @assert length(w) == d "Payoff dimension must match MarketModel dimension."
@@ -40,7 +48,7 @@ function _geometric_basket_moments(m::MarketModel, p::GeometricBasketCall)
 
     mu_G = log_S0_bar + (m.r - 0.5 * w_sig2_bar) * m.T
     F_G = exp(mu_G + 0.5 * sigma_G2 * m.T)
-    return (F_G = F_G, sigma_G = sigma_G, sigma_G2 = sigma_G2, ws = ws)
+    return GeometricBasketMoments(F_G, sigma_G, sigma_G2, ws)
 end
 
 """

@@ -343,3 +343,30 @@ end
         @test isinf(breakeven_queries(1.0, 1e-2, 1e-2))
     end
 end
+
+@testset "Idiomatic Structs & Display" begin
+    emp = load_empirical_regime("normal_low_vol", 8)
+    @test emp isa EmpiricalRegime
+    @test occursin("EmpiricalRegime", repr(emp))
+
+    hc = hierarchical_factor_matrix(8; sectors = 4)
+    @test hc isa HierarchicalCorrelation
+    C_h, sec_h = hc
+    @test C_h == hc.corr && sec_h == hc.sector_ids
+
+    qr_leg = select_normal_quadrature(12, :gauss_legendre_2panel)
+    qr_her = select_normal_quadrature(12, :gauss_hermite)
+    @test qr_leg isa QuadratureRule && qr_her isa QuadratureRule
+    @test occursin("QuadratureRule", repr(qr_leg))
+
+    m = MarketModel(S0 = fill(100.0, 8), sigma = emp.vols, r = 0.05, T = 1.0, corr = emp.corr)
+    @test occursin("MarketModel", repr(m))
+
+    p1 = ArithmeticBasketCall(100.0, 8)
+    r_qmc = price_qmc(m, p1; n_samples = 1024, n_shifts = 4, use_cv = true)
+    r_tt = price_tt_quadrature(m, p1; n_quad = 8, ordering = :pca, tol = 5e-3, max_rank = 6, max_sweeps = 2)
+    r_ttn = price_ttn_quadrature(m, p1; n_quad = 8, coord_mode = :pca, tol = 5e-3, max_rank = 6, max_sweeps = 2)
+    @test occursin("PricingResult", repr(r_qmc))
+    @test occursin("TTPricingResult", repr(r_tt))
+    @test occursin("TTNPricingResult", repr(r_ttn))
+end

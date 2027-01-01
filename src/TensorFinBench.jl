@@ -16,6 +16,8 @@ export load_config,
        WorstOfBarrierCall,
        payoff,
        MarketModel,
+       EmpiricalRegime,
+       HierarchicalCorrelation,
        equicorrelated_matrix,
        hierarchical_factor_matrix,
        scramble_matrix,
@@ -40,6 +42,8 @@ export load_config,
        BinaryTreeNode,
        is_leaf,
        build_correlation_tree,
+       QuadratureRule,
+       select_normal_quadrature,
        gauss_hermite_prob,
        gauss_legendre,
        gauss_legendre_normal,
@@ -100,5 +104,6 @@ include("quadrature.jl")
 include("tt_cross.jl")
 include("ttn_cross.jl")
 include("parametric_tt.jl")
+include("display.jl")
 
 end # module TensorFinBench

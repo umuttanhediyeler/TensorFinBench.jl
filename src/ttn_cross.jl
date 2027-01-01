@@ -519,6 +519,31 @@ Network Cross on a correlation dendrogram (`d` must be a power of 2).
 Exterior enrichment fibers are drawn from the exact 1D Gaussian quadrature
 probability distribution so sampling concentrates on active L2(N) mass.
 """
+function _ttn_coordinate_matrix(m::MarketModel, tree::BinaryTreeNode, coord_mode::Symbol)::Matrix{Float64}
+    d = ndims(m)
+    if coord_mode === :sym_sqrt
+        eig = eigen(Symmetric(m.corr))
+        return eig.vectors * Diagonal(sqrt.(max.(eig.values, 0.0))) * eig.vectors'
+    elseif coord_mode === :pca
+        return m.pca_A
+    elseif coord_mode === :cholesky
+        perm = tree.leaves
+        C_p = scramble_matrix(m.corr, perm)
+        L_p = Matrix(cholesky(Symmetric(C_p)).L)
+        A_mat = Matrix{Float64}(undef, d, d)
+        @inbounds for a in 1:d
+            A_mat[perm[a], :] .= @view L_p[a, :]
+        end
+        A_reindexed = Matrix{Float64}(undef, d, d)
+        @inbounds for a in 1:d
+            A_reindexed[:, perm[a]] .= @view A_mat[:, a]
+        end
+        return A_reindexed
+    else
+        error("Unknown coord_mode: $coord_mode (expected :sym_sqrt, :pca, or :cholesky)")
+    end
+end
+
 function price_ttn_quadrature(
     m::MarketModel,
     p::AbstractPayoff;
@@ -538,13 +563,8 @@ function price_ttn_quadrature(
     @assert d >= 2 && (d & (d - 1)) == 0 "price_ttn_quadrature requires d to be a power of 2 >= 2."
     disc = exp(-m.r * m.T)
 
-    nodes, weights = if quad_rule === :gauss_legendre_2panel
-        gauss_legendre_normal(n_quad; L = 6.0, panels = 2)
-    elseif quad_rule === :gauss_hermite
-        gauss_hermite_prob(n_quad)
-    else
-        error("Unknown quad_rule: $quad_rule")
-    end
+    qrule = select_normal_quadrature(n_quad, quad_rule)
+    nodes, weights = qrule.nodes, qrule.weights
 
     tree = if coord_mode === :pca
         build_correlation_tree(Matrix{Float64}(I, d, d); strategy = :natural)
@@ -552,27 +572,7 @@ function price_ttn_quadrature(
         build_correlation_tree(m.corr; weight = :mutual_info, strategy = tree_strategy)
     end
 
-    A = if coord_mode === :sym_sqrt
-        eig = eigen(Symmetric(m.corr))
-        eig.vectors * Diagonal(sqrt.(max.(eig.values, 0.0))) * eig.vectors'
-    elseif coord_mode === :pca
-        m.pca_A
-    elseif coord_mode === :cholesky
-        perm = tree.leaves
-        C_p = scramble_matrix(m.corr, perm)
-        L_p = Matrix(cholesky(Symmetric(C_p)).L)
-        A_mat = Matrix{Float64}(undef, d, d)
-        @inbounds for a in 1:d
-            A_mat[perm[a], :] .= @view L_p[a, :]
-        end
-        A_reindexed = Matrix{Float64}(undef, d, d)
-        @inbounds for a in 1:d
-            A_reindexed[:, perm[a]] .= @view A_mat[:, a]
-        end
-        A_reindexed
-    else
-        error("Unknown coord_mode: $coord_mode (expected :sym_sqrt, :pca, or :cholesky)")
-    end
+    A = _ttn_coordinate_matrix(m, tree, coord_mode)
 
     sqrt_w = sqrt.(weights)
     w_scale = maximum(sqrt_w)
